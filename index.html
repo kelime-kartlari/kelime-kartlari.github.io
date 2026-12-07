@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Çift Yönlü Çok Dilli Kelime Kartları (SRS)</title>
+  <style>
+    :root {
+      --bg-color: #0F172A;
+      --surface-color: #1E293B;
+      --surface-hover: #334155;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --accent-blue: #38BDF8;
+      --accent-emerald: #10B981;
+      --accent-rose: #F43F5E;
+      --accent-amber: #F59E0B;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Üst Bar */
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+      background-color: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-pair-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: var(--bg-color);
+      padding: 6px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+    }
+
+    .lang-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lang-box span {
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding-left: 4px;
+    }
+
+    select.lang-select {
+      width: 100%;
+      background-color: var(--surface-color);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 5px 6px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.lang-select.target {
+      border-color: var(--accent-blue);
+    }
+
+    .swap-btn {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .swap-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Leitner Gün Kutuları */
+    .boxes-wrapper {
+      padding: 8px 14px 2px;
+    }
+
+    .boxes-grid {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .boxes-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .srs-box {
+      flex: 0 0 auto;
+      min-width: 64px;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 7px 9px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .srs-box.active {
+      border-color: var(--accent-blue);
+      background-color: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 1px var(--accent-blue);
+    }
+
+    .srs-box-count {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .srs-box.active .srs-box-count {
+      color: var(--accent-blue);
+    }
+
+    .srs-box-label {
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Ana Kart Alanı */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 18px;
+      position: relative;
+      perspective: 1200px;
+    }
+
+    .card-container {
+      width: 100%;
+      max-width: 380px;
+      height: 360px;
+      position: relative;
+      touch-action: none;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .flashcard.dragging {
+      transition: none;
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #1E293B 0%, #0F172A 100%);
+      border-color: var(--accent-blue);
+    }
+
+    .card-badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .word-main {
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      word-break: break-word;
+    }
+
+    .phonetic {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      font-family: monospace;
+    }
+
+    .meaning-main {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      margin-top: 8px;
+    }
+
+    .example-box {
+      background-color: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-btn {
+      background-color: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-blue);
+      color: var(--accent-blue);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .media-btn:active {
+      background-color: var(--accent-blue);
+      color: var(--bg-color);
+      transform: scale(0.92);
+    }
+
+    .mic-btn {
+      background-color: rgba(245, 158, 11, 0.15);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .mic-btn.listening {
+      background-color: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: #fff;
+      animation: pulse 1.1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6); }
+      70% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    .pronunciation-feedback {
+      min-height: 22px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feedback-ok {
+      color: var(--accent-emerald);
+      background-color: rgba(16, 185, 129, 0.15);
+    }
+
+    .feedback-err {
+      color: var(--accent-rose);
+      background-color: rgba(244, 63, 94, 0.15);
+    }
+
+    .flip-hint {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    /* Kaydırma Damgaları */
+    .swipe-stamp {
+      position: absolute;
+      top: 22px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .stamp-dont {
+      left: 16px;
+      color: var(--accent-rose);
+      border: 3px solid var(--accent-rose);
+      transform: rotate(-12deg);
+    }
+
+    .stamp-know {
+      right: 16px;
+      color: var(--accent-emerald);
+      border: 3px solid var(--accent-emerald);
+      transform: rotate(12deg);
+    }
+
+    /* Alt Kontrol Butonları */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 18px 20px;
+    }
+
+    .action-btn {
+      flex: 1;
+      max-width: 170px;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-dont {
+      background-color: rgba(244, 63, 94, 0.15);
+      color: var(--accent-rose);
+      border: 1px solid var(--accent-rose);
+    }
+
+    .btn-know {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 1px solid var(--accent-emerald);
+    }
+
+    /* Boş Durum Ekranı */
+    .empty-state {
+      text-align: center;
+      padding: 24px 18px;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      max-width: 380px;
+      width: 100%;
+    }
+
+    .empty-state h2 {
+      font-size: 1.2rem;
+      color: var(--accent-emerald);
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .primary-btn {
+      background-color: var(--accent-blue);
+      color: var(--bg-color);
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 430px;
+      padding: 18px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.02rem;
+      color: var(--accent-blue);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .modal-section {
+      margin-bottom: 14px;
+    }
+
+    .modal-section label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 115px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-primary);
+      padding: 10px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      resize: none;
+      user-select: text;
+    }
+
+    .file-upload-box {
+      border: 1px dashed var(--accent-blue);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      background-color: rgba(56, 189, 248, 0.05);
+      cursor: pointer;
+      font-size: 0.84rem;
+      color: var(--accent-blue);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .secondary-btn {
+      flex: 1;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--accent-emerald);
+      color: #0F172A;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="app-title" id="ui-title">🗂️ Kelime Kartları</div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="toggleUiLang()" id="ui-lang-btn">🌐 EN</button>
+        <button class="icon-btn" onclick="openModal()" id="ui-import-btn">📥 Ekle</button>
+      </div>
+    </div>
+
+    <!-- Çift Yönlü Dil Seçici (Anadil -> Hedef Dil) -->
+    <div class="lang-pair-bar">
+      <div class="lang-box">
+        <span id="lbl-native">Anadil (Anlam)</span>
+        <select id="native-lang-select" class="lang-select" onchange="changeLangPair()"></select>
+      </div>
+      <button class="swap-btn" onclick="swapLanguages()" title="Dilleri Değiştir">⇄</button>
+      <div class="lang-box">
+        <span id="lbl-target">Hedef Dil (Öğrenilen)</span>
+        <select id="target-lang-select" class="lang-select target" onchange="changeLangPair()"></select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Leitner Gün Kutuları -->
+  <section class="boxes-wrapper">
+    <div class="boxes-grid" id="srs-boxes-container"></div>
+  </section>
+
+  <main id="card-stage"></main>
+
+  <div class="controls" id="controls-bar">
+    <button class="action-btn btn-dont" id="btn-dont" onclick="handleAnswer(false)">⬅️ Bilemedim</button>
+    <button class="action-btn btn-know" id="btn-know" onclick="handleAnswer(true)">Bildim ➡️</button>
+  </div>
+
+  <!-- Paket Yükleme & Yönetim Modalı -->
+  <div class="modal-backdrop" id="import-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">📥 Çok Dilli Paket Ekle & Yedekle</h3>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <label id="modal-lbl-file">1. Dosyadan Yükle (.json veya .csv)</label>
+        <div class="file-upload-box" id="modal-file-box" onclick="document.getElementById('file-input').click()">
+          📂 Telefondan / Bilgisayardan Dosya Seç
+        </div>
+        <input type="file" id="file-input" accept=".json,.csv,.txt" style="display:none" onchange="handleFileUpload(event)" />
+      </div>
+
+      <div class="modal-section">
+        <label id="modal-lbl-paste">2. Çok Dilli JSON veya İki Dilli CSV Yapıştır</label>
+        <textarea id="paste-area"></textarea>
+        <button class="primary-btn" style="margin-top:8px" id="modal-btn-import" onclick="importFromText()">Paketi İçeri Aktar</button>
+      </div>
+
+      <div class="modal-section" style="border-top: 1px solid var(--border-color); padding-top: 12px;">
+        <label id="modal-lbl-backup">Veri Yedeği & Sıfırlama</label>
+        <div class="btn-group">
+          <button class="secondary-btn" id="modal-btn-export" onclick="exportProgress()">📤 Tüm Havuzu İndir</button>
+          <button class="secondary-btn" id="modal-btn-reset" onclick="resetProgress()">🗑️ İlerlemeyi Sıfırla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SRS_INTERVALS = [0, 1, 3, 5, 10, 21];
+
+    const LANGUAGES = [
+      { code: "tr-TR", label: "🇹🇷 Türkçe" },
+      { code: "en-US", label: "🇺🇸 English (US)" },
+      { code: "en-GB", label: "🇬🇧 English (UK)" },
+      { code: "de-DE", label: "🇩🇪 Deutsch" },
+      { code: "fr-FR", label: "🇫🇷 Français" },
+      { code: "es-ES", label: "🇪🇸 Español" },
+      { code: "it-IT", label: "🇮🇹 Italiano" },
+      { code: "ru-RU", label: "🇷🇺 Русский" },
+      { code: "ar-SA", label: "🇦🇷 العربية" },
+      { code: "ja-JP", label: "🇯🇵 日本語" },
+      { code: "ko-KR", label: "🇰🇷 한국어" }
+    ];
+
+    const I18N = {
+      tr: {
+        title: "🗂️ Kelime Kartları",
+        importBtn: "📥 Ekle",
+        langToggle: "🌐 EN",
+        lblNative: "Anadil (Anlam)",
+        lblTarget: "Hedef Dil (Öğrenilen)",
+        boxDue: "Bugün",
+        boxNew: "Yeni",
+        boxDay: "Gün",
+        boxAll: "Tümü",
+        btnDont: "⬅️ Bilemedim",
+        btnKnow: "Bildim ➡️",
+        stampDont: "BİLEMEDİM",
+        stampKnow: "BİLDİM",
+        badgeNew: "Yeni / Tekrar",
+        badgeLevel: (lvl, days) => `Seviye ${lvl} (${days} gün kutusu)`,
+        badgeBack: "Anlam & Kullanım",
+        flipHint: "Dokun: Çevir • Sola at: Bilemedim • Sağa at: Bildim",
+        emptyTitle: "🎉 Bu Kutuda Kart Kalmadı!",
+        emptyDesc: "Seçili dil çifti ve kutuda şu an çalışılacak kelime yok. Üstteki kutulara tıklayarak çalışabilir veya yeni çok dilli paket ekleyebilirsiniz.",
+        emptyAddBtn: "📥 Yeni Paket Ekle",
+        emptyAllBtn: "🔄 Tüm Desteyi Çalış",
+        toastKnow: (days) => `✅ Bildim! ${days} gün kutusuna taşındı`,
+        toastDont: "🔁 Bilemedim! Yeni kutusunda kaldı",
+        toastAdded: (n) => `🎉 ${n} çok dilli kavram havuza eklendi!`,
+        toastInvalid: "⚠️ Geçerli veri bulunamadı.",
+        toastSameLang: "⚠️ Anadil ve hedef dil aynı olamaz.",
+        toastNoTts: "⚠️ Tarayıcınız sesli okumayı desteklemiyor.",
+        toastNoMic: "⚠️ Bu tarayıcı mikrofon testini desteklemiyor.",
+        micListening: "🎙️ Dinleniyor... Kelimeyi söyleyin",
+        micOk: (w) => `✅ Doğru Telaffuz: "${w}"`,
+        micErr: (w) => `❌ Algılanan: "${w}" (Tekrar dene)`,
+        micPermErr: "⚠️ Mikrofon izni reddedildi.",
+        micNoSpeech: "⚠️ Ses algılanamadı, tekrar deneyin.",
+        modalTitle: "📥 Çok Dilli Paket Ekle & Yedekle",
+        modalLblFile: "1. Dosyadan Yükle (.json veya .csv)",
+        modalFileBox: "📂 Telefondan / Bilgisayardan Dosya Seç",
+        modalLblPaste: "2. Çok Dilli JSON veya CSV Yapıştır",
+        modalPlaceholder: "Çok dilli JSON veya aktif dil çifti için CSV (hedef;okunuş;anlam;örnek) yapıştırın...",
+        modalBtnImport: "Paketi İçeri Aktar",
+        modalLblBackup: "Yedekleme & Sıfırlama",
+        modalBtnExport: "📤 Tüm Havuzu İndir (JSON)",
+        modalBtnReset: "🗑️ Bu Yönü Sıfırla",
+        confirmReset: "Bu dil yönündeki öğrenme ilerlemeniz sıfırlanacak. Emin misiniz?"
+      },
+      en: {
+        title: "🗂️ Flashcards",
+        importBtn: "📥 Import",
+        langToggle: "🌐 TR",
+        lblNative: "Native (Meaning)",
+        lblTarget: "Target (Learning)",
+        boxDue: "Due",
+        boxNew: "New",
+        boxDay: "Days",
+        boxAll: "All",
+        btnDont: "⬅️ Don't Know",
+        btnKnow: "Know ➡️",
+        stampDont: "DON'T KNOW",
+        stampKnow: "KNOW",
+        badgeNew: "New / Review",
+        badgeLevel: (lvl, days) => `Level ${lvl} (${days}-day box)`,
+        badgeBack: "Meaning & Usage",
+        flipHint: "Tap: Flip • Swipe Left: Don't Know • Swipe Right: Know",
+        emptyTitle: "🎉 All Caught Up in This Box!",
+        emptyDesc: "No cards due for this language pair in the selected box. Tap another day box above or import a multi-language pack.",
+        emptyAddBtn: "📥 Import Pack",
+        emptyAllBtn: "🔄 Study Entire Deck",
+        toastKnow: (days) => `✅ Got it! Moved to ${days}-day box`,
+        toastDont: "🔁 Kept in New/Review box",
+        toastAdded: (n) => `🎉 Added ${n} multilingual concepts!`,
+        toastInvalid: "⚠️ No valid data found.",
+        toastSameLang: "⚠️ Native and target languages cannot be the same.",
+        toastNoTts: "⚠️ Text-to-speech not supported in this browser.",
+        toastNoMic: "⚠️ Speech recognition not supported in this browser.",
+        micListening: "🎙️ Listening... Say the word",
+        micOk: (w) => `✅ Correct: "${w}"`,
+        micErr: (w) => `❌ Heard: "${w}" (Try again)`,
+        micPermErr: "⚠️ Microphone permission denied.",
+        micNoSpeech: "⚠️ No speech detected, try again.",
+        modalTitle: "📥 Multi-Language Import & Backup",
+        modalLblFile: "1. Upload File (.json or .csv)",
+        modalFileBox: "📂 Choose File from Device",
+        modalLblPaste: "2. Paste Multi-Language JSON or CSV",
+        modalPlaceholder: "Paste multi-language JSON or CSV (target;phonetic;meaning;example)...",
+        modalBtnImport: "Import Pack",
+        modalLblBackup: "Backup & Reset",
+        modalBtnExport: "📤 Export All (JSON)",
+        modalBtnReset: "🗑️ Reset Pair Progress",
+        confirmReset: "Your SRS progress for this language direction will be reset. Are you sure?"
+      }
+    };
+
+    // TÜM DİLLER İÇİN 10 KELİMELİK GÖMÜLÜ ÇOK DİLLİ KAVRAM HAVUZU
+    const DEFAULT_CONCEPTS = [
+      {
+        id: "c_01",
+        "tr-TR": { word: "dayanıklı", phonetic: "/da.ja.nɯk.ˈɫɯ/", example: "Çocuklar zorluklara karşı şaşırtıcı derecede dayanıklıdır." },
+        "en-US": { word: "resilient", phonetic: "/rɪˈzɪl.jənt/", example: "Children are remarkably resilient in the face of challenges." },
+        "en-GB": { word: "resilient", phonetic: "/rɪˈzɪl.i.ənt/", example: "Local communities proved resilient after the storm." },
+        "de-DE": { word: "widerstandsfähig", phonetic: "/ˈviːdɐʃtant͡sˌfɛːɪç/", example: "Kinder sind oft erstaunlich widerstandsfähig." },
+        "fr-FR": { word: "résilient", phonetic: "/ʁe.zi.ljɑ̃/", example: "Les enfants sont remarquablement résilients." },
+        "es-ES": { word: "resiliente", phonetic: "/re.siˈljen.te/", example: "Los niños son increíblemente resilientes." },
+        "it-IT": { word: "resiliente", phonetic: "/re.ziˈljɛn.te/", example: "I bambini sono sorprendentemente resilienti." },
+        "ru-RU": { word: "устойчивый", phonetic: "/ʊˈstojtɕɪvɨj/", example: "Дети удивительно устойчивы к трудностям." },
+        "ar-SA": { word: "مرن", phonetic: "/ma.rin/", example: "الأطفال مرنون بشكل ملحوظ في مواجهة الصعوبات." },
+        "ja-JP": { word: "回復力のある", phonetic: "kaifukuryoku no aru", example: "子供たちは困難に対して驚くほど回復力がある。" },
+        "ko-KR": { word: "회복력이 있는", phonetic: "hoebongnyeogi inneun", example: "아이들은 어려움에 놀라울 정도로 회복력이 있습니다." }
+      },
+      {
+        id: "c_02",
+        "tr-TR": { word: "geçici", phonetic: "/ɟe.tʃi.ˈdʒi/", example: "Dijital çağda şöhret çoğu zaman geçicidir." },
+        "en-US": { word: "ephemeral", phonetic: "/ɪˈfem.ər.əl/", example: "Fame in the digital age is often ephemeral." },
+        "en-GB": { word: "ephemeral", phonetic: "/ɪˈfem.ər.əl/", example: "Fashion trends are usually ephemeral." },
+        "de-DE": { word: "vergänglich", phonetic: "/fɛɐ̯ˈɡɛŋlɪç/", example: "Ruhm im digitalen Zeitalter ist oft vergänglich." },
+        "fr-FR": { word: "éphémère", phonetic: "/e.fe.mɛʁ/", example: "La gloire à l'ère numérique est souvent éphémère." },
+        "es-ES": { word: "efímero", phonetic: "/eˈfi.me.ɾo/", example: "La fama en la era digital suele ser efímera." },
+        "it-IT": { word: "effimero", phonetic: "/efˈfi.me.ro/", example: "La fama nell'era digitale è spesso effimera." },
+        "ru-RU": { word: "мимолётный", phonetic: "/mʲɪmɐˈlʲɵtnɨj/", example: "Слава в цифровую эпоху часто мимолетна." },
+        "ar-SA": { word: "عابر", phonetic: "/ʕaː.bir/", example: "الشهرة في العصر الرقمي غالباً ما تكون عابرة." },
+        "ja-JP": { word: "儚い", phonetic: "hakanai", example: "デジタル時代の名声はしばしば儚いものだ。" },
+        "ko-KR": { word: "일시적인", phonetic: "ilsijeogin", example: "디지털 시대의 명성은 종종 일시적입니다." }
+      },
+      {
+        id: "c_03",
+        "tr-TR": { word: "belirsiz", phonetic: "/be.liɾ.ˈsiz/", example: "Soruma verdiği yanıt biraz belirsizdi." },
+        "en-US": { word: "ambiguous", phonetic: "/æmˈbɪɡ.ju.əs/", example: "His reply to my question was somewhat ambiguous." },
+        "en-GB": { word: "ambiguous", phonetic: "/æmˈbɪɡ.ju.əs/", example: "The wording of the agreement is ambiguous." },
+        "de-DE": { word: "mehrdeutig", phonetic: "/ˈmeːɐ̯ˌdɔɪ̯tɪç/", example: "Seine Antwort auf meine Frage war etwas mehrdeutig." },
+        "fr-FR": { word: "ambigu", phonetic: "/ɑ̃.bi.ɡy/", example: "Sa réponse à ma question était un peu ambiguë." },
+        "es-ES": { word: "ambiguo", phonetic: "/amˈbi.ɣwo/", example: "Su respuesta a mi pregunta fue algo ambigua." },
+        "it-IT": { word: "ambiguo", phonetic: "/amˈbi.ɡwo/", example: "La sua risposta alla mia domanda era piuttosto ambigua." },
+        "ru-RU": { word: "двусмысленный", phonetic: "/dvʊˈsmɨslʲɪnːɨj/", example: "Его ответ на мой вопрос был довольно двусмысленным." },
+        "ar-SA": { word: "غامض", phonetic: "/ɣaː.midˤ/", example: "كان رده على سؤالي غامضاً بعض الشيء." },
+        "ja-JP": { word: "曖昧な", phonetic: "aimai na", example: "私の質問に対する彼の返答は少し曖昧だった。" },
+        "ko-KR": { word: "모호한", phonetic: "mohohan", example: "내 질문에 대한 그의 대답은 다소 모호했습니다." }
+      },
+      {
+        id: "c_04",
+        "tr-TR": { word: "titiz", phonetic: "/ti.ˈtiz/", example: "Kayıtları doğru tutma konusunda çok titizdir." },
+        "en-US": { word: "meticulous", phonetic: "/məˈtɪk.jə.ləs/", example: "She is meticulous about keeping accurate records." },
+        "en-GB": { word: "meticulous", phonetic: "/məˈtɪk.jʊ.ləs/", example: "He is meticulous in his research." },
+        "de-DE": { word: "akribisch", phonetic: "/aˈkʁiːbɪʃ/", example: "Sie führt ihre Unterlagen äußerst akribisch." },
+        "fr-FR": { word: "méticuleux", phonetic: "/me.ti.ky.lø/", example: "Elle est très méticuleuse dans son travail." },
+        "es-ES": { word: "meticuloso", phonetic: "/me.ti.kuˈlo.so/", example: "Ella es muy meticulosa con los detalles." },
+        "it-IT": { word: "meticoloso", phonetic: "/me.ti.koˈlo.zo/", example: "È molto meticolosa nel tenere i registri." },
+        "ru-RU": { word: "скрупулёзный", phonetic: "/skrʊpʊˈlʲɵznɨj/", example: "Она очень скрупулёзна в ведении записей." },
+        "ar-SA": { word: "دقيق", phonetic: "/da.qiːq/", example: "إنها دقيقة للغاية في الاحتفاظ بالسجلات." },
+        "ja-JP": { word: "几帳面な", phonetic: "kichoumen na", example: "彼女は正確な記録を残すことに非常に几帳面だ。" },
+        "ko-KR": { word: "꼼꼼한", phonetic: "kkomkkomhan", example: "그녀는 정확한 기록을 유지하는 데 매우 꼼꼼합니다." }
+      },
+      {
+        id: "c_05",
+        "tr-TR": { word: "kaçınılmaz", phonetic: "/ka.tʃɯ.nɯɫ.ˈmaz/", example: "Değişim hayatın kaçınılmaz bir parçasıdır." },
+        "en-US": { word: "inevitable", phonetic: "/ɪˈnev.ɪ.tə.bəl/", example: "Change is an inevitable part of life." },
+        "en-GB": { word: "inevitable", phonetic: "/ɪˈnev.ɪ.tə.bəl/", example: "A delay was inevitable due to the weather." },
+        "de-DE": { word: "unvermeidlich", phonetic: "/ʊnfɛɐ̯ˈmaɪ̯tlɪç/", example: "Veränderung ist ein unvermeidlicher Teil des Lebens." },
+        "fr-FR": { word: "inévitable", phonetic: "/i.ne.vi.tabl/", example: "Le changement est une partie inévitable de la vie." },
+        "es-ES": { word: "inevitable", phonetic: "/i.ne.βiˈta.βle/", example: "El cambio es una parte inevitable de la vida." },
+        "it-IT": { word: "inevitabile", phonetic: "/i.ne.viˈta.bi.le/", example: "Il cambiamento è una parte inevitabile della vita." },
+        "ru-RU": { word: "неизбежный", phonetic: "/nʲɪɪzˈbʲeʐnɨj/", example: "Перемены — неизбежная часть жизни." },
+        "ar-SA": { word: "حتمي", phonetic: "/ħat.miː/", example: "التغيير جزء حتمي من الحياة." },
+        "ja-JP": { word: "避けられない", phonetic: "sakerarenai", example: "変化は人生の避けられない一部だ。" },
+        "ko-KR": { word: "불가피한", phonetic: "bulgapihan", example: "변화는 삶의 불가피한 부분입니다." }
+      },
+      {
+        id: "c_06",
+        "tr-TR": { word: "gerçekçi", phonetic: "/ɟeɾ.tʃec.ˈtʃi/", example: "Bu sorunu çözmek için gerçekçi bir yaklaşıma ihtiyacımız var." },
+        "en-US": { word: "pragmatic", phonetic: "/præɡˈmæt.ɪk/", example: "We need a pragmatic approach to solve this issue." },
+        "en-GB": { word: "pragmatic", phonetic: "/præɡˈmæt.ɪk/", example: "She took a pragmatic view of the situation." },
+        "de-DE": { word: "pragmatisch", phonetic: "/pʁaɡˈmaːtɪʃ/", example: "Wir brauchen einen pragmatischen Ansatz für dieses Problem." },
+        "fr-FR": { word: "pragmatique", phonetic: "/pʁaɡ.ma.tik/", example: "Nous avons besoin d'une approche pragmatique." },
+        "es-ES": { word: "pragmático", phonetic: "/pɾaɣˈma.ti.ko/", example: "Necesitamos un enfoque pragmático para resolver esto." },
+        "it-IT": { word: "pragmatico", phonetic: "/praɡˈma.ti.ko/", example: "Abbiamo bisogno di un approccio pragmatico." },
+        "ru-RU": { word: "прагматичный", phonetic: "/prəɡmɐˈtʲitɕnɨj/", example: "Нам нужен прагматичный подход к решению этой задачи." },
+        "ar-SA": { word: "عملي", phonetic: "/ʕa.ma.liː/", example: "نحن بحاجة إلى نهج عملي لحل هذه المشكلة." },
+        "ja-JP": { word: "実用的な", phonetic: "jitsuyouteki na", example: "この問題を解決するには実用的なアプローチが必要だ。" },
+        "ko-KR": { word: "실용적인", phonetic: "siryongjeogin", example: "이 문제를 해결하기 위해 실용적인 접근이 필요합니다." }
+      },
+      {
+        id: "c_07",
+        "tr-TR": { word: "bol", phonetic: "/boɫ/", example: "Bu bölgede yağış oldukça boldur." },
+        "en-US": { word: "abundant", phonetic: "/əˈbʌn.dənt/", example: "Rainfall is abundant in this region." },
+        "en-GB": { word: "abundant", phonetic: "/əˈbʌn.dənt/", example: "Natural resources are abundant there." },
+        "de-DE": { word: "reichlich", phonetic: "/ˈʁaɪ̯çlɪç/", example: "In dieser Region gibt es reichlich Niederschlag." },
+        "fr-FR": { word: "abondant", phonetic: "/a.bɔ̃.dɑ̃/", example: "Les précipitations sont abondantes dans cette région." },
+        "es-ES": { word: "abundante", phonetic: "/a.βunˈdan.te/", example: "Las lluvias son abundantes en esta región." },
+        "it-IT": { word: "abbondante", phonetic: "/ab.bonˈdan.te/", example: "Le piogge sono abbondanti in questa regione." },
+        "ru-RU": { word: "обильный", phonetic: "/ɐˈbʲilʲnɨj/", example: "В этом регионе выпадают обильные осадки." },
+        "ar-SA": { word: "وفير", phonetic: "/wa.fiːr/", example: "هطول الأمطار وفير في هذه المنطقة." },
+        "ja-JP": { word: "豊富な", phonetic: "houfu na", example: "この地域は降水量が豊富だ。" },
+        "ko-KR": { word: "풍부한", phonetic: "pungbuhan", example: "이 지역은 강수량이 풍부합니다." }
+      },
+      {
+        id: "c_08",
+        "tr-TR": { word: "tutarlı", phonetic: "/tu.taɾ.ˈɫɯ/", example: "Açık ve tutarlı bir argüman sundu." },
+        "en-US": { word: "coherent", phonetic: "/koʊˈhɪr.ənt/", example: "He presented a clear and coherent argument." },
+        "en-GB": { word: "coherent", phonetic: "/kəʊˈhɪə.rənt/", example: "She gave a coherent account of the events." },
+        "de-DE": { word: "schlüssig", phonetic: "/ˈʃlʏsɪç/", example: "Er präsentierte ein klares und schlüssiges Argument." },
+        "fr-FR": { word: "cohérent", phonetic: "/kɔ.e.ʁɑ̃/", example: "Il a présenté un argument clair et cohérent." },
+        "es-ES": { word: "coherente", phonetic: "/ko.eˈɾen.te/", example: "Presentó un argumento claro y coherente." },
+        "it-IT": { word: "coerente", phonetic: "/ko.eˈrɛn.te/", example: "Ha presentato un argomento chiaro e coerente." },
+        "ru-RU": { word: "последовательный", phonetic: "/pɐˈslʲedəvətʲɪlʲnɨj/", example: "Он представил чёткий и последовательный аргумент." },
+        "ar-SA": { word: "متماسك", phonetic: "/mu.ta.maː.sik/", example: "قدم حجة واضحة ومتماسكة." },
+        "ja-JP": { word: "一貫した", phonetic: "ikkan shita", example: "彼は明確で一貫した議論を展開した。" },
+        "ko-KR": { word: "일관된", phonetic: "ilgwandoen", example: "그는 명확하고 일관된 주장을 펼쳤습니다." }
+      },
+      {
+        id: "c_09",
+        "tr-TR": { word: "çok yönlü", phonetic: "/tʃoc jøn.ˈly/", example: "Birçok alanda çalışan çok yönlü bir sanatçıdır." },
+        "en-US": { word: "versatile", phonetic: "/ˈvɝː.sə.təl/", example: "She is a versatile artist who works in many mediums." },
+        "en-GB": { word: "versatile", phonetic: "/ˈvɜː.sə.taɪl/", example: "Potatoes are an extremely versatile ingredient." },
+        "de-DE": { word: "vielseitig", phonetic: "/ˈfiːlˌzaɪ̯tɪç/", example: "Sie ist eine vielseitige Künstlerin." },
+        "fr-FR": { word: "polyvalent", phonetic: "/pɔ.li.va.lɑ̃/", example: "C'est une artiste très polyvalente." },
+        "es-ES": { word: "versátil", phonetic: "/beɾˈsa.til/", example: "Es una artista muy versátil." },
+        "it-IT": { word: "versatile", phonetic: "/verˈsa.ti.le/", example: "È un'artista molto versatile." },
+        "ru-RU": { word: "разносторонний", phonetic: "/rəznəstɐˈronʲːɪj/", example: "Она очень разносторонний художник." },
+        "ar-SA": { word: "متعدد المواهب", phonetic: "/mu.ta.ʕad.did al.ma.waː.hib/", example: "إنها فنانة متعددة المواهب." },
+        "ja-JP": { word: "多才な", phonetic: "tasai na", example: "彼女は多くの分野で活躍する多才なアーティストだ。" },
+        "ko-KR": { word: "다재다능한", phonetic: "dajaedaneunghan", example: "그녀는 여러 분야에서 활동하는 다재다능한 예술가입니다." }
+      },
+      {
+        id: "c_10",
+        "tr-TR": { word: "incelemek", phonetic: "/in.dʒe.le.ˈmec/", example: "Avukat sözleşmeyi dikkatle inceledi." },
+        "en-US": { word: "scrutinize", phonetic: "/ˈskruː.tɪ.naɪz/", example: "The lawyer scrutinized the contract carefully." },
+        "en-GB": { word: "scrutinise", phonetic: "/ˈskruː.tɪ.naɪz/", example: "Auditors will scrutinise the accounts." },
+        "de-DE": { word: "prüfen", phonetic: "/ˈpʁyːfn̩/", example: "Der Anwalt prüfte den Vertrag sehr sorgfältig." },
+        "fr-FR": { word: "examiner", phonetic: "/ɛɡ.za.mi.ne/", example: "L'avocat a examiné le contrat attentivement." },
+        "es-ES": { word: "examinar", phonetic: "/ek.sa.miˈnaɾ/", example: "El abogado examinó el contrato cuidadosamente." },
+        "it-IT": { word: "esaminare", phonetic: "/e.za.miˈna.re/", example: "L'avvocato ha esaminato attentamente il contratto." },
+        "ru-RU": { word: "изучать", phonetic: "/ɪzʊˈtɕætʲ/", example: "Адвокат тщательно изучил контракт." },
+        "ar-SA": { word: "يفحص", phonetic: "/jaf.ħasˤ/", example: "فحص المحامي العقد بعناية." },
+        "ja-JP": { word: "精査する", phonetic: "seisa suru", example: "弁護士は契約書を注意深く精査した。" },
+        "ko-KR": { word: "면밀히 조사하다", phonetic: "myeonmilhi josahada", example: "변호사는 계약서를 주의 깊게 조사했습니다." }
+      }
+    ];
+
+    const CONCEPTS_STORAGE_KEY = 'srs_multilang_concepts_v1';
+    const PROGRESS_STORAGE_KEY = 'srs_multilang_progress_v1';
+
+    let uiLang = localStorage.getItem('srs_ui_lang') || 'tr';
+    let nativeLang = localStorage.getItem('srs_native_lang') || 'tr-TR';
+    let targetLang = localStorage.getItem('srs_target_lang') || 'en-US';
+    let activeBoxFilter = 'due';
+
+    let concepts = [];
+    let progressMap = {}; // { "tr-TR->en-US": { "c_01": { level: 1, nextReview: 123456 } } }
+    let activeQueue = [];
+    let currentCard = null;
+    let isFlipped = false;
+    let isDragging = false;
+    let startX = 0;
+    let currentX = 0;
+    let hasMoved = false;
+
+    function getPairKey() {
+      return `${nativeLang}->${targetLang}`;
+    }
+
+    function populateLanguageSelects() {
+      const nativeSel = document.getElementById('native-lang-select');
+      const targetSel = document.getElementById('target-lang-select');
+      const optionsHtml = LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
+      nativeSel.innerHTML = optionsHtml;
+      targetSel.innerHTML = optionsHtml;
+      nativeSel.value = nativeLang;
+      targetSel.value = targetLang;
+    }
+
+    function init() {
+      populateLanguageSelects();
+      applyUiLanguage();
+
+      const savedConcepts = localStorage.getItem(CONCEPTS_STORAGE_KEY);
+      if (savedConcepts) {
+        concepts = JSON.parse(savedConcepts);
+      } else {
+        concepts = [...DEFAULT_CONCEPTS];
+        localStorage.setItem(CONCEPTS_STORAGE_KEY, JSON.stringify(concepts));
+      }
+
+      const savedProgress = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (savedProgress) {
+        progressMap = JSON.parse(savedProgress);
+      }
+
+      selectBox('due');
+    }
+
+    function toggleUiLang() {
+      uiLang = uiLang === 'tr' ? 'en' : 'tr';
+      localStorage.setItem('srs_ui_lang', uiLang);
+      applyUiLanguage();
+      renderBoxes();
+      renderNextCard();
+    }
+
+    function applyUiLanguage() {
+      const t = I18N[uiLang];
+      document.getElementById('ui-title').textContent = t.title;
+      document.getElementById('ui-import-btn').textContent = t.importBtn;
+      document.getElementById('ui-lang-btn').textContent = t.langToggle;
+      document.getElementById('lbl-native').textContent = t.lblNative;
+      document.getElementById('lbl-target').textContent = t.lblTarget;
+      document.getElementById('btn-dont').textContent = t.btnDont;
+      document.getElementById('btn-know').textContent = t.btnKnow;
+
+      document.getElementById('modal-title').textContent = t.modalTitle;
+      document.getElementById('modal-lbl-file').textContent = t.modalLblFile;
+      document.getElementById('modal-file-box').textContent = t.modalFileBox;
+      document.getElementById('modal-lbl-paste').textContent = t.modalLblPaste;
+      document.getElementById('paste-area').placeholder = t.modalPlaceholder;
+      document.getElementById('modal-btn-import').textContent = t.modalBtnImport;
+      document.getElementById('modal-lbl-backup').textContent = t.modalLblBackup;
+      document.getElementById('modal-btn-export').textContent = t.modalBtnExport;
+      document.getElementById('modal-btn-reset').textContent = t.modalBtnReset;
+    }
+
+    function changeLangPair() {
+      const t = I18N[uiLang];
+      const newNative = document.getElementById('native-lang-select').value;
+      const newTarget = document.getElementById('target-lang-select').value;
+
+      if (newNative === newTarget) {
+        showToast(t.toastSameLang);
+        document.getElementById('native-lang-select').value = nativeLang;
+        document.getElementById('target-lang-select').value = targetLang;
+        return;
+      }
+
+      nativeLang = newNative;
+      targetLang = newTarget;
+      localStorage.setItem('srs_native_lang', nativeLang);
+      localStorage.setItem('srs_target_lang', targetLang);
+      activeBoxFilter = 'due';
+      selectBox('due');
+    }
+
+    function swapLanguages() {
+      const temp = nativeLang;
+      nativeLang = targetLang;
+      targetLang = temp;
+      document.getElementById('native-lang-select').value = nativeLang;
+      document.getElementById('target-lang-select').value = targetLang;
+      localStorage.setItem('srs_native_lang', nativeLang);
+      localStorage.setItem('srs_target_lang', targetLang);
+      activeBoxFilter = 'due';
+      selectBox('due');
+    }
+
+    // Seçili (Anadil -> Hedef Dil) yönü için aktif kart listesini oluşturur
+    function getPairDeck() {
+      const pairKey = getPairKey();
+      const pairProg = progressMap[pairKey] || {};
+
+      return concepts
+        .filter(c => c[targetLang] && c[nativeLang])
+        .map(c => {
+          const st = pairProg[c.id] || { level: 0, nextReview: 0 };
+          return {
+            id: c.id,
+            word: c[targetLang].word,
+            phonetic: c[targetLang].phonetic || '',
+            example: c[targetLang].example || '',
+            meaning: c[nativeLang].word,
+            level: st.level,
+            nextReview: st.nextReview
+          };
+        });
+    }
+
+    function savePairCardState(conceptId, level, nextReview) {
+      const pairKey = getPairKey();
+      if (!progressMap[pairKey]) progressMap[pairKey] = {};
+      progressMap[pairKey][conceptId] = { level, nextReview };
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressMap));
+    }
+
+    function renderBoxes() {
+      const t = I18N[uiLang];
+      const now = Date.now();
+      const pairDeck = getPairDeck();
+      const container = document.getElementById('srs-boxes-container');
+
+      const boxes = [
+        { id: 'due', label: t.boxDue, count: pairDeck.filter(c => c.nextReview <= now).length },
+        { id: '0', label: t.boxNew, count: pairDeck.filter(c => c.level === 0).length },
+        { id: '1', label: `1 ${t.boxDay}`, count: pairDeck.filter(c => c.level === 1).length },
+        { id: '2', label: `3 ${t.boxDay}`, count: pairDeck.filter(c => c.level === 2).length },
+        { id: '3', label: `5 ${t.boxDay}`, count: pairDeck.filter(c => c.level === 3).length },
+        { id: '4', label: `10 ${t.boxDay}`, count: pairDeck.filter(c => c.level === 4).length },
+        { id: '5', label: `21 ${t.boxDay}`, count: pairDeck.filter(c => c.level === 5).length },
+        { id: 'all', label: t.boxAll, count: pairDeck.length }
+      ];
+
+      container.innerHTML = boxes.map(b => `
+        <div class="srs-box ${activeBoxFilter === b.id ? 'active' : ''}" onclick="selectBox('${b.id}')">
+          <div class="srs-box-count">${b.count}</div>
+          <div class="srs-box-label">${b.label}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectBox(boxId) {
+      activeBoxFilter = boxId;
+      const now = Date.now();
+      const pairDeck = getPairDeck();
+
+      if (boxId === 'due') {
+        activeQueue = pairDeck.filter(c => c.nextReview <= now);
+      } else if (boxId === 'all') {
+        activeQueue = [...pairDeck];
+      } else {
+        const lvl = parseInt(boxId, 10);
+        activeQueue = pairDeck.filter(c => c.level === lvl);
+      }
+
+      renderBoxes();
+      renderNextCard();
+    }
+
+    function renderNextCard() {
+      const t = I18N[uiLang];
+      const stage = document.getElementById('card-stage');
+      const controls = document.getElementById('controls-bar');
+      isFlipped = false;
+      isDragging = false;
+
+      const pairDeck = getPairDeck();
+
+      if (activeQueue.length === 0) {
+        controls.style.display = 'none';
+        stage.innerHTML = `
+          <div class="empty-state">
+            <h2>${t.emptyTitle}</h2>
+            <p>${t.emptyDesc}</p>
+            <button class="primary-btn" onclick="openModal()">${t.emptyAddBtn}</button>
+            ${pairDeck.length > 0 && activeBoxFilter !== 'all' ? `<button class="secondary-btn" style="width:100%; margin-top:10px" onclick="selectBox('all')">${t.emptyAllBtn}</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      controls.style.display = 'flex';
+      currentCard = activeQueue[0];
+
+      const levelText = currentCard.level === 0 
+        ? t.badgeNew 
+        : t.badgeLevel(currentCard.level, SRS_INTERVALS[Math.min(currentCard.level, SRS_INTERVALS.length - 1)]);
+
+      stage.innerHTML = `
+        <div class="card-container" id="card-wrapper">
+          <div class="swipe-stamp stamp-dont" id="stamp-dont">${t.stampDont}</div>
+          <div class="swipe-stamp stamp-know" id="stamp-know">${t.stampKnow}</div>
+
+          <div class="flashcard" id="active-card">
+            <!-- ÖN YÜZ (Hedef Dil) -->
+            <div class="card-face card-front">
+              <span class="card-badge">${levelText}</span>
+              <div>
+                <div class="word-main">${escapeHtml(currentCard.word)}</div>
+                ${currentCard.phonetic ? `<div class="phonetic">${escapeHtml(currentCard.phonetic)}</div>` : ''}
+              </div>
+
+              <div class="pronunciation-feedback" id="pronunciation-result"></div>
+
+              <div class="audio-controls">
+                <button type="button" class="media-btn" onclick="speakWord(event, '${escapeAttr(currentCard.word)}')" title="Listen">🔊</button>
+                <button type="button" class="media-btn mic-btn" id="mic-btn" onclick="checkPronunciation(event)" title="Pronunciation Test">🎤</button>
+              </div>
+
+              <div class="flip-hint">${t.flipHint}</div>
+            </div>
+
+            <!-- ARKA YÜZ (Anadil Anlamı & Hedef Dil Örnek Cümlesi) -->
+            <div class="card-face card-back">
+              <span class="card-badge">${t.badgeBack}</span>
+              <div>
+                <div class="word-main" style="font-size:1.45rem">${escapeHtml(currentCard.word)}</div>
+                <div class="meaning-main">${escapeHtml(currentCard.meaning)}</div>
+              </div>
+              ${currentCard.example ? `<div class="example-box">"${escapeHtml(currentCard.example)}"</div>` : '<div></div>'}
+              <button type="button" class="media-btn" onclick="speakWord(event, '${escapeAttr(currentCard.example || currentCard.word)}')" title="Listen Sentence">🔊</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      attachCardGestures();
+    }
+
+    function attachCardGestures() {
+      const card = document.getElementById('active-card');
+      const stampKnow = document.getElementById('stamp-know');
+      const stampDont = document.getElementById('stamp-dont');
+
+      const isInteractiveElement = (target) => target.closest('button') !== null;
+
+      const onStart = (clientX, target) => {
+        if (isInteractiveElement(target)) return;
+        startX = clientX;
+        currentX = 0;
+        isDragging = true;
+        hasMoved = false;
+        card.classList.add('dragging');
+      };
+
+      const onMove = (clientX) => {
+        if (!isDragging) return;
+        currentX = clientX - startX;
+        if (Math.abs(currentX) > 10) hasMoved = true;
+
+        const rotateDeg = currentX * 0.06;
+        const flipDeg = isFlipped ? 180 : 0;
+        card.style.transform = `translateX(${currentX}px) rotate(${rotateDeg}deg) rotateY(${flipDeg}deg)`;
+
+        if (currentX > 30) {
+          stampKnow.style.opacity = Math.min((currentX - 30) / 80, 1);
+          stampDont.style.opacity = 0;
+        } else if (currentX < -30) {
+          stampDont.style.opacity = Math.min((-currentX - 30) / 80, 1);
+          stampKnow.style.opacity = 0;
+        } else {
+          stampKnow.style.opacity = 0;
+          stampDont.style.opacity = 0;
+        }
+      };
+
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+
+        const threshold = 95;
+        if (currentX > threshold) {
+          animateSwipeOut(true);
+        } else if (currentX < -threshold) {
+          animateSwipeOut(false);
+        } else {
+          stampKnow.style.opacity = 0;
+          stampDont.style.opacity = 0;
+          if (!hasMoved) isFlipped = !isFlipped;
+          card.style.transform = isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        }
+      };
+
+      card.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.target), { passive: true });
+      card.addEventListener('touchmove', e => { if (isDragging) onMove(e.touches[0].clientX); }, { passive: true });
+      card.addEventListener('touchend', e => {
+        if (isDragging) {
+          e.preventDefault();
+          onEnd();
+        }
+      });
+
+      card.addEventListener('mousedown', e => onStart(e.clientX, e.target));
+    }
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      const card = document.getElementById('active-card');
+      const stampKnow = document.getElementById('stamp-know');
+      const stampDont = document.getElementById('stamp-dont');
+      if (!card) return;
+
+      currentX = e.clientX - startX;
+      if (Math.abs(currentX) > 10) hasMoved = true;
+
+      const rotateDeg = currentX * 0.06;
+      const flipDeg = isFlipped ? 180 : 0;
+      card.style.transform = `translateX(${currentX}px) rotate(${rotateDeg}deg) rotateY(${flipDeg}deg)`;
+
+      if (currentX > 30) {
+        stampKnow.style.opacity = Math.min((currentX - 30) / 80, 1);
+        stampDont.style.opacity = 0;
+      } else if (currentX < -30) {
+        stampDont.style.opacity = Math.min((-currentX - 30) / 80, 1);
+        stampKnow.style.opacity = 0;
+      } else {
+        stampKnow.style.opacity = 0;
+        stampDont.style.opacity = 0;
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      const card = document.getElementById('active-card');
+      const stampKnow = document.getElementById('stamp-know');
+      const stampDont = document.getElementById('stamp-dont');
+      isDragging = false;
+      if (!card) return;
+      card.classList.remove('dragging');
+
+      const threshold = 95;
+      if (currentX > threshold) {
+        animateSwipeOut(true);
+      } else if (currentX < -threshold) {
+        animateSwipeOut(false);
+      } else {
+        if (stampKnow) stampKnow.style.opacity = 0;
+        if (stampDont) stampDont.style.opacity = 0;
+        if (!hasMoved) isFlipped = !isFlipped;
+        card.style.transform = isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+      }
+    });
+
+    function animateSwipeOut(knewIt) {
+      const card = document.getElementById('active-card');
+      if (!card) return;
+      const direction = knewIt ? 1 : -1;
+      const flipDeg = isFlipped ? 180 : 0;
+      card.style.transition = 'transform 0.3s ease-out, opacity 0.3s';
+      card.style.transform = `translateX(${direction * 450}px) rotate(${direction * 25}deg) rotateY(${flipDeg}deg)`;
+      card.style.opacity = '0';
+
+      setTimeout(() => processSRS(knewIt), 260);
+    }
+
+    function handleAnswer(knewIt) {
+      if (!currentCard) return;
+      animateSwipeOut(knewIt);
+    }
+
+    function processSRS(knewIt) {
+      const t = I18N[uiLang];
+      if (!currentCard) return;
+
+      const dayInMs = 24 * 60 * 60 * 1000;
+
+      if (knewIt) {
+        const nextLevel = Math.min(currentCard.level + 1, SRS_INTERVALS.length - 1);
+        const daysToAdd = SRS_INTERVALS[nextLevel];
+        savePairCardState(currentCard.id, nextLevel, Date.now() + (daysToAdd * dayInMs));
+        activeQueue.shift();
+        showToast(t.toastKnow(daysToAdd));
+      } else {
+        savePairCardState(currentCard.id, 0, Date.now());
+        const failedCard = activeQueue.shift();
+        failedCard.level = 0;
+        failedCard.nextReview = Date.now();
+        if (activeBoxFilter === 'due' || activeBoxFilter === '0' || activeBoxFilter === 'all') {
+          activeQueue.push(failedCard);
+        }
+        showToast(t.toastDont);
+      }
+
+      renderBoxes();
+      renderNextCard();
+    }
+
+    function speakWord(event, text) {
+      event.stopPropagation();
+      const t = I18N[uiLang];
+      if (!('speechSynthesis' in window)) {
+        showToast(t.toastNoTts);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = targetLang;
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function checkPronunciation(event) {
+      event.stopPropagation();
+      const t = I18N[uiLang];
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const feedbackEl = document.getElementById('pronunciation-result');
+      const micBtn = document.getElementById('mic-btn');
+
+      if (!SpeechRecognition) {
+        feedbackEl.className = 'pronunciation-feedback feedback-err';
+        feedbackEl.textContent = t.toastNoMic;
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = targetLang;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        micBtn.classList.add('listening');
+        feedbackEl.className = 'pronunciation-feedback';
+        feedbackEl.textContent = t.micListening;
+      };
+
+      recognition.onresult = (e) => {
+        const spokenRaw = e.results[0][0].transcript;
+        const cleanSpoken = spokenRaw.toLocaleLowerCase(targetLang).replace(/[.,!?'"-]/g, '').trim();
+        const cleanTarget = currentCard.word.toLocaleLowerCase(targetLang).replace(/[.,!?'"-]/g, '').trim();
+        const targetWithoutArticle = cleanTarget.replace(/^(der|die|das|le|la|el)\s+/i, '');
+
+        if (cleanSpoken === cleanTarget || cleanSpoken === targetWithoutArticle) {
+          feedbackEl.className = 'pronunciation-feedback feedback-ok';
+          feedbackEl.textContent = t.micOk(spokenRaw);
+        } else {
+          feedbackEl.className = 'pronunciation-feedback feedback-err';
+          feedbackEl.textContent = t.micErr(spokenRaw);
+        }
+      };
+
+      recognition.onerror = (e) => {
+        feedbackEl.className = 'pronunciation-feedback feedback-err';
+        if (e.error === 'not-allowed') {
+          feedbackEl.textContent = t.micPermErr;
+        } else {
+          feedbackEl.textContent = t.micNoSpeech;
+        }
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('listening');
+      };
+
+      recognition.start();
+    }
+
+    function openModal() {
+      document.getElementById('import-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('import-modal').classList.remove('active');
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        parseAndMergeData(e.target.result);
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function importFromText() {
+      const text = document.getElementById('paste-area').value.trim();
+      if (!text) return;
+      parseAndMergeData(text);
+      document.getElementById('paste-area').value = '';
+    }
+
+    // Çok Dilli JSON veya Aktif Dil Çifti CSV Ayrıştırıcı
+    function parseAndMergeData(rawText) {
+      const t = I18N[uiLang];
+      let addedCount = 0;
+
+      try {
+        const parsed = JSON.parse(rawText);
+        if (Array.isArray(parsed)) {
+          const existingIds = new Set(concepts.map(c => c.id));
+          parsed.forEach((item, idx) => {
+            // Çok dilli kavram objesi ise (içinde tr-TR, en-US vb. diller varsa)
+            const hasLangKeys = LANGUAGES.some(l => item[l.code] && item[l.code].word);
+            if (hasLangKeys) {
+              const cid = item.id || `imp_${Date.now()}_${idx}`;
+              if (!existingIds.has(cid)) {
+                concepts.push({ id: cid, ...item });
+                existingIds.add(cid);
+                addedCount++;
+              }
+            } else if (item.word && item.meaning) {
+              // Eski tek yönlü JSON formatı ise aktif dil çiftine ekle
+              concepts.push({
+                id: `imp_${Date.now()}_${idx}`,
+                [targetLang]: { word: item.word.trim(), phonetic: item.phonetic || '', example: item.example || '' },
+                [nativeLang]: { word: item.meaning.trim(), phonetic: '', example: '' }
+              });
+              addedCount++;
+            }
+          });
+        }
+      } catch (e) {
+        // CSV formatı: hedef_kelime;okunuş;anadil_anlamı;örnek_cümle
+        const lines = rawText.split(/\r?\n/).filter(l => l.trim() !== '');
+        lines.forEach((line, idx) => {
+          const delimiter = line.includes(';') ? ';' : ',';
+          const parts = line.split(delimiter).map(p => p.trim());
+          if (parts.length >= 2) {
+            const targetWord = parts[0];
+            const phonetic = parts.length >= 3 ? parts[1] : '';
+            const nativeMeaning = parts.length >= 3 ? parts[2] : parts[1];
+            const targetExample = parts.length >= 4 ? parts[3] : '';
+
+            concepts.push({
+              id: `csv_${Date.now()}_${idx}`,
+              [targetLang]: { word: targetWord, phonetic, example: targetExample },
+              [nativeLang]: { word: nativeMeaning, phonetic: '', example: '' }
+            });
+            addedCount++;
+          }
+        });
+      }
+
+      if (addedCount === 0) {
+        showToast(t.toastInvalid);
+        return;
+      }
+
+      localStorage.setItem(CONCEPTS_STORAGE_KEY, JSON.stringify(concepts));
+      selectBox(activeBoxFilter);
+      closeModal();
+      showToast(t.toastAdded(addedCount));
+    }
+
+    function exportProgress() {
+      const payload = { concepts, progressMap };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `multilang_flashcards_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function resetProgress() {
+      const t = I18N[uiLang];
+      if (!confirm(t.confirmReset)) return;
+      delete progressMap[getPairKey()];
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressMap));
+      selectBox('due');
+      closeModal();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function escapeAttr(str) {
+      if (!str) return '';
+      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
