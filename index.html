@@ -1,2209 +1,1063 @@
 <!DOCTYPE html>
 <html lang="tr" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Kelime Kartları — Çok Dilli Akıllı Tekrar</title>
-  <style>
-    :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-card-back: #162033;
-      --bg-surface: #0b1120;
-      --border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --hard: #fb923c;
-    }
-
-    [data-theme="light"] {
-      --bg-main: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-card-back: #f8fafc;
-      --bg-surface: #e2e8f0;
-      --border: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent: #0284c7;
-      --success: #059669;
-      --danger: #dc2626;
-      --warning: #d97706;
-      --hard: #ea580c;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: env(safe-area-inset-bottom);
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    /* Üst Bar */
-    header {
-      background-color: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .session-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 3px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .btn-pill {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-pill:hover, .btn-pill:focus-visible {
-      border-color: var(--accent);
-      outline: none;
-    }
-
-    /* Ana Sekme Çubuğu (Çalış / Kelimeler / İstatistik) */
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      padding: 4px 12px;
-      gap: 6px;
-    }
-
-    .nav-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 6px 4px;
-      cursor: pointer;
-    }
-
-    .nav-tab.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-
-    /* Tek Satır Dil Seçimi */
-    .lang-bar {
-      background: var(--bg-surface);
-      padding: 6px 12px;
-      border-bottom: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 6px;
-    }
-
-    select {
-      width: 100%;
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .btn-swap {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 8px;
-      width: 30px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    /* Deste & Çalışma Modu Şeridi */
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 6px;
-      padding: 6px 12px 0;
-      max-width: 540px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    /* Yedek Hatırlatma Bandı */
-    .backup-banner {
-      display: none;
-      background: rgba(245, 158, 11, 0.15);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.4);
-      color: var(--warning);
-      padding: 6px 12px;
-      font-size: 0.76rem;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .backup-banner.show { display: flex; }
-
-    /* Görünüm Panelleri */
-    .view-section {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      max-width: 540px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    .view-section.active { display: flex; }
-
-    /* Kutu İstatistik Şeridi */
-    .stats-strip {
-      display: flex;
-      gap: 5px;
-      padding: 7px 12px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .stats-strip::-webkit-scrollbar { display: none; }
-
-    .stat-box {
-      flex: 1;
-      min-width: 54px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 5px 4px;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .stat-box.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-    }
-
-    .stat-box .num { font-size: 0.88rem; font-weight: 800; }
-    .stat-box.active .num { color: var(--accent); }
-    .stat-box .lbl { font-size: 0.62rem; color: var(--text-muted); white-space: nowrap; }
-
-    /* Çalışma Kartı */
-    .study-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 6px 12px 14px;
-    }
-
-    .card-container {
-      width: 100%;
-      margin-bottom: 10px;
-      touch-action: pan-y;
-    }
-
-    .flashcard {
-      width: 100%;
-      min-height: 280px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      text-align: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-      cursor: pointer;
-      transition: transform 0.22s ease, border-color 0.2s ease, opacity 0.22s ease;
-    }
-
-    .flashcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .flashcard.flipped { background: var(--bg-card-back); border-color: var(--accent); }
-    .flashcard.animating-out { opacity: 0.35; transform: scale(0.96); pointer-events: none; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .flashcard, .btn-circle, .btn-rate { transition: none !important; animation: none !important; }
-    }
-
-    .card-top-bar {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .level-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg-surface);
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
-    .dot.filled { background: var(--accent); }
-    .dot.mastered { background: var(--success); }
-
-    .deck-tag {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 999px;
-      max-width: 140px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .btn-undo {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 8px;
-      padding: 3px 7px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-undo:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    .word-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 4px;
-      width: 100%;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-    .word-main {
-      font-size: clamp(1.3rem, 5.8vw, 2rem);
-      font-weight: 800;
-      line-height: 1.25;
-      color: var(--text-main);
-      overflow-wrap: anywhere;
-    }
-
-    .word-phonetic {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      font-family: "Lucida Sans Unicode", "DejaVu Sans", sans-serif;
-    }
-
-    .word-sub {
-      font-size: clamp(1rem, 4.2vw, 1.25rem);
-      color: var(--accent);
-      font-weight: 700;
-      margin-top: 4px;
-      overflow-wrap: anywhere;
-    }
-
-    /* Yazarak Cevap Modu Kutusu */
-    .typing-box {
-      width: 100%;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .typing-box.show { display: flex; }
-
-    .typing-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .typing-input {
-      flex: 1;
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      color: var(--text-main);
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-    .typing-input:focus { border-color: var(--accent); outline: none; }
-
-    .btn-check-type {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 0 12px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .typing-result {
-      font-size: 0.78rem;
-      font-weight: 700;
-      min-height: 18px;
-    }
-
-    /* Ses & Mikrofon */
-    .audio-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 4px;
-    }
-
-    .btn-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 1.1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .btn-circle.tts { border-color: rgba(56, 189, 248, 0.5); color: var(--accent); }
-    .btn-circle.mic { border-color: rgba(245, 158, 11, 0.5); color: var(--warning); }
-    .btn-circle.mic.listening { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: var(--danger); }
-
-    .speech-feedback { min-height: 18px; font-size: 0.76rem; font-weight: 600; }
-    .hint-bottom { font-size: 0.66rem; color: var(--text-muted); margin-top: 2px; }
-
-    /* 4 Seviyeli SRS Butonları */
-    .action-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
-
-    .btn-rate {
-      padding: 10px 4px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .btn-rate small { font-size: 0.62rem; font-weight: 500; opacity: 0.85; }
-    .rate-again { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: var(--danger); }
-    .rate-hard  { background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.4); color: var(--hard); }
-    .rate-good  { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: var(--success); }
-    .rate-easy  { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: var(--accent); }
-
-    /* Kelime Listesi & Yönetimi Görünümü */
-    .manage-pane {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-    }
-
-    .search-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 6px;
-    }
-
-    .word-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .word-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .word-item-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .word-item-pair {
-      font-weight: 700;
-      font-size: 0.9rem;
-      overflow-wrap: anywhere;
-    }
-
-    .word-item-meta {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .word-item-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-icon {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-radius: 8px;
-      width: 32px;
-      height: 32px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-    }
-
-    /* İstatistik & Grafik Görünümü */
-    .stats-pane {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .kpi-val {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .kpi-lbl {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .chart-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .chart-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .bar-chart {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      align-items: end;
-      gap: 8px;
-      height: 130px;
-      padding-top: 16px;
-    }
-
-    .bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100%;
-      justify-content: flex-end;
-      gap: 4px;
-    }
-
-    .bar-fill {
-      width: 100%;
-      max-width: 28px;
-      background: var(--accent);
-      border-radius: 6px 6px 2px 2px;
-      min-height: 4px;
-      transition: height 0.3s ease;
-    }
-
-    .bar-val { font-size: 0.68rem; font-weight: 700; color: var(--text-main); }
-    .bar-day { font-size: 0.68rem; color: var(--text-muted); }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border: 1px solid var(--accent);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-      z-index: 100;
-      pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 460px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .modal-header { display: flex; justify-content: space-between; align-items: center; }
-    .modal-header h2 { font-size: 1rem; }
-    .btn-close { background: none; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; }
-
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .form-group { display: flex; flex-direction: column; gap: 4px; }
-    .form-group label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
-
-    input[type="text"], input[type="number"], input[type="range"], textarea {
-      width: 100%;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      color: var(--text-main);
-      font-size: 0.84rem;
-    }
-    textarea { min-height: 85px; font-family: monospace; font-size: 0.76rem; }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-    .btn-secondary {
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .divider { height: 1px; background: var(--border); }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>Kelime Kartları — Çok Dilli Akıllı Tekrar</title>
+<style>
+:root{--bg-main:#0f172a;--bg-card:#1e293b;--bg-card-back:#162033;--bg-surface:#0b1120;--border:#334155;--text-main:#f8fafc;--text-muted:#94a3b8;--accent:#38bdf8;--on-accent:#0f172a;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--hard:#fb923c}
+[data-theme="light"]{--bg-main:#f1f5f9;--bg-card:#fff;--bg-card-back:#f8fafc;--bg-surface:#e2e8f0;--border:#cbd5e1;--text-main:#0f172a;--text-muted:#475569;--accent:#0284c7;--on-accent:#fff;--success:#059669;--danger:#dc2626;--warning:#d97706;--hard:#ea580c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg-main);color:var(--text-main);min-height:100dvh;display:flex;flex-direction:column;transition:background-color .2s,color .2s}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{background:var(--bg-surface);border-bottom:1px solid var(--border);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.92rem;color:var(--accent);white-space:nowrap}
+.session-pill{font-size:.72rem;font-weight:700;background:rgba(16,185,129,.14);color:var(--success);border:1px solid rgba(16,185,129,.3);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.header-actions{display:flex;align-items:center;gap:5px}
+.btn-pill{background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:999px;padding:5px 10px;font-size:.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.btn-pill:hover{border-color:var(--accent)}
+.nav-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg-surface);border-bottom:1px solid var(--border);padding:4px 12px;gap:6px}
+.nav-tab{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-muted);font-size:.8rem;font-weight:700;padding:6px 4px;cursor:pointer}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.lang-bar{background:var(--bg-surface);padding:6px 12px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+select{width:100%;background:var(--bg-card);color:var(--text-main);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:.8rem;font-weight:600}
+.btn-swap{background:rgba(56,189,248,.14);color:var(--accent);border:1px solid rgba(56,189,248,.35);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.filter-bar{display:grid;grid-template-columns:1.2fr 1fr;gap:6px;padding:6px 12px 0}
+.backup-banner{display:none;background:rgba(245,158,11,.15);border-bottom:1px solid rgba(245,158,11,.4);color:var(--warning);padding:6px 12px;font-size:.76rem;justify-content:space-between;align-items:center;gap:8px}
+.backup-banner.show{display:flex}
+.view-section{display:none;flex:1;flex-direction:column;max-width:540px;width:100%;margin:0 auto}
+.view-section.active{display:flex}
+.stats-strip{display:flex;gap:5px;padding:7px 12px;overflow-x:auto;scrollbar-width:none}
+.stats-strip::-webkit-scrollbar{display:none}
+.stat-box{flex:1;min-width:54px;background:var(--bg-card);border:1px solid var(--border);border-radius:9px;padding:5px 4px;text-align:center;cursor:pointer}
+.stat-box.active{border-color:var(--accent);background:rgba(56,189,248,.12)}
+.stat-box .num{display:block;font-size:.88rem;font-weight:800}
+.stat-box.active .num{color:var(--accent)}
+.stat-box .lbl{display:block;font-size:.62rem;color:var(--text-muted);white-space:nowrap}
+.study-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 12px 10px;overflow-x:hidden}
+.card-container{position:relative;width:100%;touch-action:pan-y}
+.swipe-stamp{position:absolute;top:14px;z-index:2;padding:3px 10px;border:3px solid;border-radius:10px;font-weight:800;font-size:.95rem;opacity:0;pointer-events:none;background:var(--bg-card)}
+.stamp-know{right:14px;color:var(--success);border-color:var(--success);transform:rotate(12deg)}
+.stamp-dont{left:14px;color:var(--danger);border-color:var(--danger);transform:rotate(-12deg)}
+.flashcard{width:100%;min-height:290px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.22);cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .22s ease,border-color .2s,opacity .22s}
+.flashcard.dragging{transition:none}
+.flashcard.flipped{background:var(--bg-card-back);border-color:var(--accent)}
+.flashcard.animating-out{opacity:.35;transform:scale(.96);pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.card-top-bar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.level-dots{display:inline-flex;align-items:center;gap:4px;background:var(--bg-surface);padding:4px 8px;border-radius:999px;border:1px solid var(--border)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border)}
+.dot.filled{background:var(--accent)}
+.dot.mastered{background:var(--success)}
+.deck-tag{font-size:.68rem;font-weight:700;color:var(--text-muted);background:var(--bg-surface);border:1px solid var(--border);padding:3px 8px;border-radius:999px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-undo{background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:8px;padding:3px 7px;font-size:.7rem;font-weight:600;cursor:pointer}
+.btn-undo:disabled{opacity:.35;cursor:not-allowed}
+.word-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px;width:100%}
+.word-main{font-size:clamp(1.3rem,5.8vw,2rem);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.word-phonetic{font-size:.88rem;color:var(--text-muted)}
+.word-sub{font-size:clamp(1rem,4.2vw,1.25rem);color:var(--accent);font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+.word-example{font-size:.84rem;color:var(--text-muted);font-style:italic;overflow-wrap:anywhere}
+.typing-box{width:100%;display:none;flex-direction:column;gap:6px;margin-top:6px}
+.typing-box.show{display:flex}
+.typing-row{display:flex;gap:6px}
+.typing-input{flex:1;background:var(--bg-surface);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text-main);font-size:.92rem;font-weight:600;user-select:text;-webkit-user-select:text}
+.typing-input:focus{border-color:var(--accent);outline:none}
+.btn-check-type{background:var(--accent);color:var(--on-accent);border:none;border-radius:10px;padding:0 12px;font-weight:700;font-size:.82rem;cursor:pointer}
+.typing-result{font-size:.78rem;font-weight:700;min-height:18px}
+.card-bottom{width:100%}
+.audio-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:4px}
+.btn-circle{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:var(--bg-surface);font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn-circle.tts{border-color:rgba(56,189,248,.5)}
+.btn-circle.mic{border-color:rgba(245,158,11,.5)}
+.btn-circle.mic.listening{background:rgba(239,68,68,.2);border-color:var(--danger)}
+.speech-feedback{min-height:18px;font-size:.76rem;font-weight:600}
+.btn-show{width:100%;margin:4px 0;background:var(--bg-surface);border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:8px;font-size:.84rem;font-weight:700;cursor:pointer}
+.hint-bottom{font-size:.66rem;color:var(--text-muted);margin-top:2px}
+.rate-bar{position:sticky;bottom:0;z-index:5;background:var(--bg-main);border-top:1px solid var(--border);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.action-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.btn-rate{padding:9px 4px;border-radius:12px;border:1px solid transparent;font-size:.8rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.btn-rate small{font-size:.62rem;font-weight:500;opacity:.85}
+.btn-rate.suggest{box-shadow:0 0 0 2px currentColor}
+.rate-again{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4);color:var(--danger)}
+.rate-hard{background:rgba(251,146,60,.14);border-color:rgba(251,146,60,.4);color:var(--hard)}
+.rate-good{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);color:var(--success)}
+.rate-easy{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.4);color:var(--accent)}
+.manage-pane,.stats-pane{padding:12px;display:flex;flex-direction:column;gap:10px}
+.search-row{display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+.manage-meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--text-muted)}
+.word-list{display:flex;flex-direction:column;gap:8px}
+.word-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.word-item-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.word-item-pair{font-weight:700;font-size:.9rem;overflow-wrap:anywhere}
+.word-item-meta{font-size:.72rem;color:var(--text-muted)}
+.word-item-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-icon{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi-card,.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.kpi-val{font-size:1.4rem;font-weight:800;color:var(--accent)}
+.kpi-lbl{font-size:.75rem;color:var(--text-muted);font-weight:600}
+.chart-title{font-size:.85rem;font-weight:700;margin-bottom:8px}
+.bar-chart{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:8px;height:130px;padding-top:16px}
+.bar-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+.bar-fill{width:100%;max-width:28px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:4px}
+.bar-val{font-size:.68rem;font-weight:700}
+.bar-day{font-size:.68rem;color:var(--text-muted)}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-surface);border:1px solid var(--accent);padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.35);opacity:0;transition:transform .2s,opacity .2s;z-index:100;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.8);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:460px;max-height:88dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.modal-header{display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:1rem}
+.btn-close{background:none;border:none;color:var(--text-muted);font-size:1.5rem;cursor:pointer;padding:0 6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:.74rem;color:var(--text-muted);font-weight:600}
+.note{font-size:.7rem;color:var(--text-muted)}
+input[type=text],input[type=number],input[type=range],textarea{width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text-main);font-size:.84rem}
+textarea{min-height:85px;font-family:monospace;font-size:.76rem}
+.checkbox-row{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--accent);color:var(--on-accent);border:none;border-radius:8px;padding:9px 12px;font-weight:700;font-size:.84rem;cursor:pointer}
+.btn-secondary{background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-weight:600;font-size:.8rem;cursor:pointer}
+.divider{height:1px;background:var(--border)}
+</style>
 </head>
 <body>
 
-  <!-- Üst Başlık -->
-  <header>
-    <div class="brand">
-      <span>🗂️</span>
-      <span id="ui-app-title">Kelime Kartları</span>
-    </div>
-    <div class="session-pill" id="session-badge">🔥 1g • 0/15</div>
-    <div class="header-actions">
-      <button class="btn-pill" id="btn-theme" aria-label="Tema Değiştir">🌓</button>
-      <button class="btn-pill" id="btn-ui-lang" aria-label="Arayüz Dili">🌐 TR</button>
-      <button class="btn-pill" id="btn-open-modal">⚙️ <span id="ui-btn-add">Ekle & Ayar</span></button>
-    </div>
-  </header>
+<header>
+  <div class="brand"><span aria-hidden="true">🗂️</span><span id="ui-app-title" data-i18n="title">Kelime Kartları</span></div>
+  <div class="session-pill" id="session-badge">🔥 0 • 0/0</div>
+  <div class="header-actions">
+    <button class="btn-pill" id="btn-theme" aria-label="Tema">🌓</button>
+    <button class="btn-pill" id="btn-ui-lang" aria-label="Arayüz dili">🌐 TR</button>
+    <button class="btn-pill" id="btn-open-modal" aria-label="Ekle ve ayarlar">⚙️</button>
+  </div>
+</header>
 
-  <!-- 7 Günlük Yedek Uyarısı -->
-  <div class="backup-banner" id="backup-banner">
-    <span>⚠️ 7 gündür yedek almadınız. Verilerinizi kaybetmemek için yedek indirin.</span>
-    <button class="btn-pill" id="btn-quick-backup" style="padding:3px 8px;">📤 Yedekle</button>
+<div class="backup-banner" id="backup-banner">
+  <span>⚠️ 7 gündür yedek almadınız. Verilerinizi kaybetmemek için yedek indirin.</span>
+  <button class="btn-pill" id="btn-quick-backup">📤 Yedekle</button>
+</div>
+
+<section class="lang-bar">
+  <select id="select-native" aria-label="Anadil"></select>
+  <button class="btn-swap" id="btn-swap-langs" aria-label="Dilleri değiştir">⇄</button>
+  <select id="select-target" aria-label="Hedef dil"></select>
+</section>
+
+<nav class="nav-tabs" role="tablist">
+  <button class="nav-tab active" role="tab" aria-selected="true" data-tab="study">🧠 Çalış</button>
+  <button class="nav-tab" role="tab" aria-selected="false" data-tab="words">📚 Kelimeler</button>
+  <button class="nav-tab" role="tab" aria-selected="false" data-tab="stats">📊 İstatistik</button>
+</nav>
+
+<!-- ============ ÇALIŞ ============ -->
+<section class="view-section active" id="view-study">
+  <div class="filter-bar">
+    <select id="select-deck-filter" aria-label="Deste"><option value="ALL">📁 Tüm Desteler</option></select>
+    <select id="select-study-mode" aria-label="Çalışma modu">
+      <option value="flip">🃏 Kart Çevirme</option>
+      <option value="type">⌨️ Yazarak Cevap</option>
+    </select>
   </div>
 
-  <!-- Dil Çifti Seçimi -->
-  <section class="lang-bar">
-    <select id="select-native" aria-label="Anadil"></select>
-    <button class="btn-swap" id="btn-swap-langs" aria-label="Dilleri Değiştir">⇄</button>
-    <select id="select-target" aria-label="Hedef Dil"></select>
-  </section>
+  <div class="stats-strip" id="stats-strip">
+    <button class="stat-box active" data-filter="due" aria-pressed="true"><span class="num" id="stat-due">0</span><span class="lbl" data-i18n="due">Bugün</span></button>
+    <button class="stat-box" data-filter="0" aria-pressed="false"><span class="num" id="stat-0">0</span><span class="lbl" data-i18n="newBox">Yeni</span></button>
+    <button class="stat-box" data-filter="1" aria-pressed="false"><span class="num" id="stat-1">0</span><span class="lbl" data-i18n="d1">1 Gün</span></button>
+    <button class="stat-box" data-filter="2" aria-pressed="false"><span class="num" id="stat-2">0</span><span class="lbl" data-i18n="d3">3 Gün</span></button>
+    <button class="stat-box" data-filter="3" aria-pressed="false"><span class="num" id="stat-3">0</span><span class="lbl" data-i18n="d5">5+ Gün</span></button>
+    <button class="stat-box" data-filter="mastered" aria-pressed="false"><span class="num" id="stat-mastered">0</span><span class="lbl" data-i18n="mastered">Öğrenildi</span></button>
+  </div>
 
-  <!-- Ana Navigasyon Sekmeleri -->
-  <nav class="nav-tabs" role="tablist">
-    <button class="nav-tab active" data-tab="study" id="tab-study">🧠 Çalış</button>
-    <button class="nav-tab" data-tab="words" id="tab-words">📚 Kelimeler</button>
-    <button class="nav-tab" data-tab="stats" id="tab-stats">📊 İstatistik</button>
-  </nav>
-
-  <!-- ==================== 1. SEKME: ÇALIŞ ==================== -->
-  <section class="view-section active" id="view-study">
-    <div class="filter-bar">
-      <select id="select-deck-filter" aria-label="Deste Filtresi">
-        <option value="ALL">📁 Tüm Desteler</option>
-      </select>
-      <select id="select-study-mode" aria-label="Çalışma Modu">
-        <option value="flip">🃏 Kart Çevirme</option>
-        <option value="type">⌨️ Yazarak Cevap</option>
-      </select>
-    </div>
-
-    <!-- Kutu İstatistik Şeridi -->
-    <div class="stats-strip" id="stats-strip">
-      <div class="stat-box active" data-filter="due" role="button" tabindex="0">
-        <div class="num" id="stat-due">0</div>
-        <div class="lbl" id="ui-box-due">Bugün</div>
-      </div>
-      <div class="stat-box" data-filter="0" role="button" tabindex="0">
-        <div class="num" id="stat-0">0</div>
-        <div class="lbl" id="ui-box-0">Yeni</div>
-      </div>
-      <div class="stat-box" data-filter="1" role="button" tabindex="0">
-        <div class="num" id="stat-1">0</div>
-        <div class="lbl" id="ui-box-1">1 Gün</div>
-      </div>
-      <div class="stat-box" data-filter="2" role="button" tabindex="0">
-        <div class="num" id="stat-2">0</div>
-        <div class="lbl" id="ui-box-2">3 Gün</div>
-      </div>
-      <div class="stat-box" data-filter="3" role="button" tabindex="0">
-        <div class="num" id="stat-3">0</div>
-        <div class="lbl" id="ui-box-3">5+ Gün</div>
-      </div>
-      <div class="stat-box" data-filter="mastered" role="button" tabindex="0">
-        <div class="num" id="stat-mastered">0</div>
-        <div class="lbl" id="ui-box-mastered">Öğrenildi</div>
-      </div>
-    </div>
-
-    <div class="study-main">
-      <div class="card-container">
-        <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Kelime Kartı">
-          <div class="card-top-bar">
-            <div class="level-dots" id="level-dots">
-              <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  <div class="study-main">
+    <div class="card-container" id="card-container">
+      <div class="swipe-stamp stamp-dont" id="stamp-dont" data-i18n="stampDont">BİLEMEDİM</div>
+      <div class="swipe-stamp stamp-know" id="stamp-know" data-i18n="stampKnow">BİLDİM</div>
+      <div class="flashcard" id="flashcard" role="group" aria-label="Kelime kartı">
+        <div class="card-top-bar">
+          <div class="level-dots" id="level-dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <span class="deck-tag" id="card-deck-tag"></span>
+          <button class="btn-undo" id="btn-undo" disabled>↩️ <span data-i18n="undo">Geri Al</span></button>
+        </div>
+        <div class="word-area" aria-live="polite">
+          <div class="word-main" id="card-word"></div>
+          <div class="word-phonetic" id="card-phonetic"></div>
+          <div class="word-sub" id="card-translation" style="display:none"></div>
+          <div class="word-example" id="card-example" style="display:none"></div>
+          <div class="typing-box" id="typing-box">
+            <div class="typing-row">
+              <input type="text" class="typing-input" id="typing-input" placeholder="Hedef dildeki karşılığını yazın..." autocomplete="off" autocapitalize="off" />
+              <button type="button" class="btn-check-type" id="btn-check-type">Kontrol</button>
             </div>
-            <span class="deck-tag" id="card-deck-tag">A1 Temel</span>
-            <button class="btn-undo" id="btn-undo" disabled>↩️ <span id="ui-btn-undo">Geri Al</span></button>
-          </div>
-
-          <div class="word-area">
-            <div class="word-main" id="card-word">Merhaba</div>
-            <div class="word-phonetic" id="card-phonetic"></div>
-            <div class="word-sub" id="card-translation" style="display:none;">Hello</div>
-
-            <!-- Yazarak Cevap Modu -->
-            <div class="typing-box" id="typing-box">
-              <div class="typing-row">
-                <input type="text" class="typing-input" id="typing-input" placeholder="Hedef dildeki karşılığını yazın..." autocomplete="off" />
-                <button type="button" class="btn-check-type" id="btn-check-type">Kontrol</button>
-              </div>
-              <div class="typing-result" id="typing-result"></div>
-            </div>
-          </div>
-
-          <div style="width:100%;">
-            <div class="audio-controls" id="audio-controls">
-              <button class="btn-circle tts" id="btn-speak" type="button">🔊</button>
-              <button class="btn-circle mic" id="btn-mic" type="button">🎤</button>
-            </div>
-            <div class="speech-feedback" id="speech-feedback"></div>
-            <div class="hint-bottom" id="ui-card-hint">Boşluk/Dokun: Çevir • 1-4 veya Kaydır: Yanıtla</div>
+            <div class="typing-result" id="typing-result"></div>
           </div>
         </div>
-      </div>
-
-      <!-- 4 Dereceli SRS Butonları -->
-      <div class="action-grid" id="action-row">
-        <button class="btn-rate rate-again" data-grade="again">
-          <span id="ui-rate-again">Tekrar</span>
-          <small id="lbl-int-again">Bugün</small>
-        </button>
-        <button class="btn-rate rate-hard" data-grade="hard">
-          <span id="ui-rate-hard">Zor</span>
-          <small id="lbl-int-hard">1 Gün</small>
-        </button>
-        <button class="btn-rate rate-good" data-grade="good">
-          <span id="ui-rate-good">İyi</span>
-          <small id="lbl-int-good">3 Gün</small>
-        </button>
-        <button class="btn-rate rate-easy" data-grade="easy">
-          <span id="ui-rate-easy">Kolay</span>
-          <small id="lbl-int-easy">5 Gün</small>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 2. SEKME: KELİME YÖNETİMİ ==================== -->
-  <section class="view-section" id="view-words">
-    <div class="manage-pane">
-      <div class="search-row">
-        <input type="text" id="input-search-words" placeholder="🔍 Kelime ara..." />
-        <select id="select-manage-deck">
-          <option value="ALL">Tüm Desteler</option>
-        </select>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--text-muted);">
-        <span id="manage-count-lbl">0 kelime listeleniyor</span>
-        <button class="btn-pill" id="btn-open-add-from-list">+ Yeni Ekle</button>
-      </div>
-      <div class="word-list" id="word-list"></div>
-    </div>
-  </section>
-
-  <!-- ==================== 3. SEKME: İSTATİSTİK ==================== -->
-  <section class="view-section" id="view-stats">
-    <div class="stats-pane">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-val" id="kpi-streak">1 Gün</span>
-          <span class="kpi-lbl">🔥 Kesintisiz Seri</span>
+        <div class="card-bottom">
+          <div class="audio-controls" id="audio-controls">
+            <button class="btn-circle tts" id="btn-speak" type="button">🔊</button>
+            <button class="btn-circle mic" id="btn-mic" type="button">🎤</button>
+          </div>
+          <div class="speech-feedback" id="speech-feedback"></div>
+          <button class="btn-show" id="btn-show" type="button" data-i18n="show">Göster</button>
+          <div class="hint-bottom" data-i18n="hint"></div>
         </div>
-        <div class="kpi-card">
-          <span class="kpi-val" id="kpi-accuracy">%100</span>
-          <span class="kpi-lbl">🎯 Doğruluk Oranı</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-val" id="kpi-today">0</span>
-          <span class="kpi-lbl">📅 Bugün Çalışılan</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-val" id="kpi-mastered">0 / 15</span>
-          <span class="kpi-lbl">🏆 Öğrenilen (Seçili Dil)</span>
-        </div>
-      </div>
-
-      <div class="chart-card">
-        <div class="chart-title">📈 Son 7 Günlük Çalışma Grafiği</div>
-        <div class="bar-chart" id="weekly-chart"></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <!-- ==================== MODAL: EKLE / DÜZENLE / AYARLAR ==================== -->
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="ui-modal-title">Kelime Ekle, Ayarlar & Yedek</h2>
-        <button class="btn-close" id="btn-close-modal" aria-label="Kapat">&times;</button>
-      </div>
-
-      <!-- Tekil Kart Ekleme -->
-      <div class="form-row">
-        <div class="form-group">
-          <label>Anadil Kelime</label>
-          <input type="text" id="input-native-word" placeholder="Örn: Elma" />
-        </div>
-        <div class="form-group">
-          <label>Hedef Dil Karşılığı</label>
-          <input type="text" id="input-target-word" placeholder="Örn: Apple" />
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Deste / Etiket (İsteğe bağlı)</label>
-          <input type="text" id="input-deck-name" placeholder="Örn: Okul 6. Sınıf" />
-        </div>
-        <div class="form-group">
-          <label>Fonetik Okunuş (İsteğe bağlı)</label>
-          <input type="text" id="input-phonetic-word" placeholder="Örn: /ˈæp.əl/" />
-        </div>
-      </div>
-      <button class="btn-primary" id="btn-add-single">+ Kartı Havuza Ekle</button>
-
-      <div class="divider"></div>
-
-      <!-- Ses & Öğrenme Ayarları -->
-      <div class="form-row">
-        <div class="form-group">
-          <label>Günlük Yeni Kart Limiti</label>
-          <input type="number" id="input-daily-limit" min="1" max="200" value="15" />
-        </div>
-        <div class="form-group">
-          <label>Ses Hızı: <span id="lbl-speech-rate">0.95x</span></label>
-          <input type="range" id="input-speech-rate" min="0.6" max="1.4" step="0.05" value="0.95" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Seslendirmen (Hedef Dil Sesi)</label>
-        <select id="select-tts-voice">
-          <option value="">Varsayılan Sistem Sesi</option>
-        </select>
-      </div>
-      <label class="checkbox-row">
-        <input type="checkbox" id="chk-auto-speak" />
-        <span>Yeni kart açıldığında hedef kelimeyi otomatik seslendir</span>
-      </label>
-
-      <div class="divider"></div>
-
-      <!-- Toplu JSON / CSV / Yedek Geri Yükleme -->
-      <div class="form-group">
-        <label>Yedek Geri Yükle veya Paket İçe Aktar (JSON / CSV)</label>
-        <input type="file" id="file-import" accept=".json,.csv,.txt" style="color:var(--text-muted); font-size:0.78rem;" />
-        <textarea id="textarea-import" placeholder='Yedek JSON veya CSV ("Elma","Apple","Meyveler") yapıştırın...'></textarea>
-      </div>
-      <button class="btn-secondary" id="btn-import-text">📥 Dosyayı / Metni İçeri Aktar</button>
-
-      <div class="divider"></div>
-
-      <div class="form-row">
-        <button class="btn-secondary" id="btn-export-json">📤 Tam Yedek İndir</button>
-        <button class="btn-secondary" id="btn-reset-demo" style="color:var(--danger);">🔄 A1 Sıfırla</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: KELİME DÜZENLEME ==================== -->
-  <div class="modal-backdrop" id="edit-modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <h2>✏️ Kartı Düzenle</h2>
-        <button class="btn-close" id="btn-close-edit">&times;</button>
-      </div>
-      <input type="hidden" id="edit-concept-id" />
-      <div class="form-group">
-        <label>Anadil Kelime</label>
-        <input type="text" id="edit-native-word" />
-      </div>
-      <div class="form-group">
-        <label>Hedef Dil Karşılığı</label>
-        <input type="text" id="edit-target-word" />
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Deste / Etiket</label>
-          <input type="text" id="edit-deck-name" />
-        </div>
-        <div class="form-group">
-          <label>Fonetik Okunuş</label>
-          <input type="text" id="edit-phonetic-word" />
-        </div>
-      </div>
-      <button class="btn-primary" id="btn-save-edit">💾 Değişiklikleri Kaydet</button>
+  <div class="rate-bar" id="rate-bar">
+    <div class="action-grid">
+      <button class="btn-rate rate-again" data-grade="again"><span data-i18n="again">Tekrar</span><small data-i18n="todayLbl">Bugün</small></button>
+      <button class="btn-rate rate-hard" data-grade="hard"><span data-i18n="hard">Zor</span><small id="lbl-int-hard"></small></button>
+      <button class="btn-rate rate-good" data-grade="good"><span data-i18n="good">İyi</span><small id="lbl-int-good"></small></button>
+      <button class="btn-rate rate-easy" data-grade="easy"><span data-i18n="easy">Kolay</span><small id="lbl-int-easy"></small></button>
     </div>
   </div>
+</section>
 
-  <script>
-    // 1. Desteklenen 11 Dil
-    const LANGUAGES = [
-      { code: 'tr-TR', name: '🇹🇷 Türkçe', dir: 'ltr' },
-      { code: 'en-US', name: '🇺🇸 English (US)', dir: 'ltr' },
-      { code: 'de-DE', name: '🇩🇪 Deutsch', dir: 'ltr' },
-      { code: 'fr-FR', name: '🇫🇷 Français', dir: 'ltr' },
-      { code: 'es-ES', name: '🇪🇸 Español', dir: 'ltr' },
-      { code: 'it-IT', name: '🇮🇹 Italiano', dir: 'ltr' },
-      { code: 'ru-RU', name: '🇷🇺 Русский', dir: 'ltr' },
-      { code: 'ar-SA', name: '🇸🇦 العربية', dir: 'rtl' },
-      { code: 'ja-JP', name: '🇯🇵 日本語', dir: 'ltr' },
-      { code: 'ko-KR', name: '🇰🇷 한국어', dir: 'ltr' },
-      { code: 'zh-CN', name: '🇨🇳 中文', dir: 'ltr' }
-    ];
+<!-- ============ KELİMELER ============ -->
+<section class="view-section" id="view-words">
+  <div class="manage-pane">
+    <div class="search-row">
+      <input type="text" id="input-search-words" placeholder="🔍 Kelime ara..." />
+      <select id="select-manage-deck"><option value="ALL">Tüm Desteler</option></select>
+    </div>
+    <div class="manage-meta"><span id="manage-count-lbl"></span><button class="btn-pill" id="btn-open-add-from-list">+ Yeni ekle</button></div>
+    <div class="word-list" id="word-list"></div>
+  </div>
+</section>
 
-    // 2. Temel A1 Başlangıç Seviyesi 15 Gömülü Kavram (Deste etiketli)
-    const EMBEDDED_CONCEPTS = [
-      { id: 'a1_01', deck: 'A1 Temel', translations: { 'tr-TR': 'Merhaba', 'en-US': 'Hello', 'de-DE': 'Hallo', 'fr-FR': 'Bonjour', 'es-ES': 'Hola', 'it-IT': 'Ciao', 'ru-RU': 'Привет', 'ar-SA': 'مرحبا', 'ja-JP': 'こんにちは', 'ko-KR': '안녕하세요', 'zh-CN': '你好' } },
-      { id: 'a1_02', deck: 'A1 Temel', translations: { 'tr-TR': 'Teşekkür ederim', 'en-US': 'Thank you', 'de-DE': 'Danke', 'fr-FR': 'Merci', 'es-ES': 'Gracias', 'it-IT': 'Grazie', 'ru-RU': 'Спасибо', 'ar-SA': 'شكرا لك', 'ja-JP': 'ありがとう', 'ko-KR': '감사합니다', 'zh-CN': '谢谢' } },
-      { id: 'a1_03', deck: 'A1 Temel', translations: { 'tr-TR': 'Evet', 'en-US': 'Yes', 'de-DE': 'Ja', 'fr-FR': 'Oui', 'es-ES': 'Sí', 'it-IT': 'Sì', 'ru-RU': 'Да', 'ar-SA': 'نعم', 'ja-JP': 'はい', 'ko-KR': '네', 'zh-CN': '是' } },
-      { id: 'a1_04', deck: 'A1 Temel', translations: { 'tr-TR': 'Hayır', 'en-US': 'No', 'de-DE': 'Nein', 'fr-FR': 'Non', 'es-ES': 'No', 'it-IT': 'No', 'ru-RU': 'Нет', 'ar-SA': 'لا', 'ja-JP': 'いいえ', 'ko-KR': '아니요', 'zh-CN': '不' } },
-      { id: 'a1_05', deck: 'A1 Temel', translations: { 'tr-TR': 'Lütfen', 'en-US': 'Please', 'de-DE': 'Bitte', 'fr-FR': 'S’il vous plaît', 'es-ES': 'Por favor', 'it-IT': 'Per favore', 'ru-RU': 'Пожалуйста', 'ar-SA': 'من فضلك', 'ja-JP': 'お願いします', 'ko-KR': '부탁합니다', 'zh-CN': '请' } },
-      { id: 'a1_06', deck: 'A1 Temel', translations: { 'tr-TR': 'Günaydın', 'en-US': 'Good morning', 'de-DE': 'Guten Morgen', 'fr-FR': 'Bonjour', 'es-ES': 'Buenos días', 'it-IT': 'Buongiorno', 'ru-RU': 'Доброе утро', 'ar-SA': 'صباح الخير', 'ja-JP': 'おはようございます', 'ko-KR': '좋은 아침입니다', 'zh-CN': '早上好' } },
-      { id: 'a1_07', deck: 'A1 Temel', translations: { 'tr-TR': 'İyi geceler', 'en-US': 'Good night', 'de-DE': 'Gute Nacht', 'fr-FR': 'Bonne nuit', 'es-ES': 'Buenas noches', 'it-IT': 'Buonanotte', 'ru-RU': 'Спокойной ночи', 'ar-SA': 'تصبح على خير', 'ja-JP': 'おやすみなさい', 'ko-KR': '안녕히 주무세요', 'zh-CN': '晚安' } },
-      { id: 'a1_08', deck: 'A1 Temel', translations: { 'tr-TR': 'Nasılsın?', 'en-US': 'How are you?', 'de-DE': 'Wie geht es dir?', 'fr-FR': 'Comment ça va ?', 'es-ES': '¿Cómo estás?', 'it-IT': 'Come stai?', 'ru-RU': 'Как дела?', 'ar-SA': 'كيف حالك؟', 'ja-JP': 'お元気ですか', 'ko-KR': '잘 지내세요?', 'zh-CN': '你好吗？' } },
-      { id: 'a1_09', deck: 'A1 Temel', translations: { 'tr-TR': 'Su', 'en-US': 'Water', 'de-DE': 'Wasser', 'fr-FR': 'Eau', 'es-ES': 'Agua', 'it-IT': 'Acqua', 'ru-RU': 'Вода', 'ar-SA': 'ماء', 'ja-JP': '水', 'ko-KR': '물', 'zh-CN': '水' } },
-      { id: 'a1_10', deck: 'A1 Temel', translations: { 'tr-TR': 'Ekmek', 'en-US': 'Bread', 'de-DE': 'Brot', 'fr-FR': 'Pain', 'es-ES': 'Pan', 'it-IT': 'Pane', 'ru-RU': 'Хлеб', 'ar-SA': 'خبز', 'ja-JP': 'パン', 'ko-KR': '빵', 'zh-CN': '面包' } },
-      { id: 'a1_11', deck: 'A1 Temel', translations: { 'tr-TR': 'Ev', 'en-US': 'House', 'de-DE': 'Haus', 'fr-FR': 'Maison', 'es-ES': 'Casa', 'it-IT': 'Casa', 'ru-RU': 'Дом', 'ar-SA': 'بيت', 'ja-JP': '家', 'ko-KR': '집', 'zh-CN': '房子' } },
-      { id: 'a1_12', deck: 'A1 Temel', translations: { 'tr-TR': 'Okul', 'en-US': 'School', 'de-DE': 'Schule', 'fr-FR': 'École', 'es-ES': 'Escuela', 'it-IT': 'Scuola', 'ru-RU': 'Школа', 'ar-SA': 'مدرسة', 'ja-JP': '学校', 'ko-KR': '학교', 'zh-CN': '学校' } },
-      { id: 'a1_13', deck: 'A1 Temel', translations: { 'tr-TR': 'Kitap', 'en-US': 'Book', 'de-DE': 'Buch', 'fr-FR': 'Livre', 'es-ES': 'Libro', 'it-IT': 'Libro', 'ru-RU': 'Книга', 'ar-SA': 'كتاب', 'ja-JP': '本', 'ko-KR': '책', 'zh-CN': '书' } },
-      { id: 'a1_14', deck: 'A1 Temel', translations: { 'tr-TR': 'Arkadaş', 'en-US': 'Friend', 'de-DE': 'Freund', 'fr-FR': 'Ami', 'es-ES': 'Amigo', 'it-IT': 'Amico', 'ru-RU': 'Друг', 'ar-SA': 'صديق', 'ja-JP': '友達', 'ko-KR': '친구', 'zh-CN': '朋友' } },
-      { id: 'a1_15', deck: 'A1 Temel', translations: { 'tr-TR': 'Bugün', 'en-US': 'Today', 'de-DE': 'Heute', 'fr-FR': 'Aujourd’hui', 'es-ES': 'Hoy', 'it-IT': 'Oggi', 'ru-RU': 'Сегодня', 'ar-SA': 'اليوم', 'ja-JP': '今日', 'ko-KR': '오늘', 'zh-CN': '今天' } }
-    ];
+<!-- ============ İSTATİSTİK ============ -->
+<section class="view-section" id="view-stats">
+  <div class="stats-pane">
+    <div class="kpi-grid">
+      <div class="kpi-card"><span class="kpi-val" id="kpi-streak"></span><span class="kpi-lbl">🔥 Kesintisiz seri</span></div>
+      <div class="kpi-card"><span class="kpi-val" id="kpi-accuracy"></span><span class="kpi-lbl">🎯 Doğruluk oranı</span></div>
+      <div class="kpi-card"><span class="kpi-val" id="kpi-today"></span><span class="kpi-lbl">📅 Bugün çalışılan</span></div>
+      <div class="kpi-card"><span class="kpi-val" id="kpi-mastered"></span><span class="kpi-lbl">🏆 Öğrenilen (seçili dil çifti)</span></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📈 Son 7 günlük çalışma</div>
+      <div class="bar-chart" id="weekly-chart"></div>
+    </div>
+  </div>
+</section>
 
-    const BOX_DAYS = [0, 1, 3, 5, 10, 21, 45];
-    const DAY_MS = 86400000;
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    const KEY_CONCEPTS = 'srs_multilang_concepts_v3';
-    const KEY_PROGRESS = 'srs_multilang_progress_v3';
-    const KEY_STATS    = 'srs_multilang_stats_v3';
-    const KEY_SETTINGS = 'srs_multilang_settings_v3';
+<!-- ============ MODAL: EKLE / AYAR / YEDEK ============ -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
+    <div class="modal-header"><h2 id="ui-modal-title">Kelime ekle, ayarlar ve yedek</h2><button class="btn-close" id="btn-close-modal" aria-label="Kapat">&times;</button></div>
+    <div class="form-row">
+      <div class="form-group"><label for="input-native-word">Anadil kelime</label><input type="text" id="input-native-word" placeholder="Örn: Elma" /></div>
+      <div class="form-group"><label for="input-target-word">Hedef dil karşılığı</label><input type="text" id="input-target-word" placeholder="Örn: Apple" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="input-deck-name">Deste (isteğe bağlı)</label><input type="text" id="input-deck-name" placeholder="Örn: Okul 6. Sınıf" /></div>
+      <div class="form-group"><label for="input-phonetic-word">Okunuş (isteğe bağlı)</label><input type="text" id="input-phonetic-word" placeholder="Örn: /ˈæp.əl/" /></div>
+    </div>
+    <div class="form-group"><label for="input-example">Örnek cümle, hedef dilde (isteğe bağlı)</label><input type="text" id="input-example" /></div>
+    <button class="btn-primary" id="btn-add-single">+ Kartı ekle</button>
+    <div class="note">Kart, üstte seçili dil çiftine eklenir.</div>
+    <div class="divider"></div>
+    <div class="form-row">
+      <div class="form-group"><label for="input-daily-limit">Günlük yeni kart limiti</label><input type="number" id="input-daily-limit" min="1" max="200" value="15" /></div>
+      <div class="form-group"><label for="input-speech-rate">Ses hızı: <span id="lbl-speech-rate">0.95x</span></label><input type="range" id="input-speech-rate" min="0.6" max="1.4" step="0.05" value="0.95" /></div>
+    </div>
+    <div class="form-group"><label for="select-tts-voice">Seslendirmen (hedef dil)</label><select id="select-tts-voice"><option value="">Varsayılan sistem sesi</option></select></div>
+    <label class="checkbox-row"><input type="checkbox" id="chk-auto-speak" /><span>Yeni kart açılınca hedef kelimeyi otomatik seslendir</span></label>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label for="file-import">Yedek geri yükle veya paket içe aktar (JSON / CSV)</label>
+      <input type="file" id="file-import" accept=".json,.csv,.txt" style="font-size:.78rem" />
+      <textarea id="textarea-import" placeholder='Yedek JSON veya CSV yapıştırın. Örn: "Elma","Apple","Meyveler"'></textarea>
+      <div class="note">CSV sütunları: anadil ; hedef ; deste ; okunuş ; örnek cümle. Aktif dil çiftine eklenir.</div>
+    </div>
+    <button class="btn-secondary" id="btn-import-text">📥 İçeri aktar</button>
+    <div class="divider"></div>
+    <div class="form-row">
+      <button class="btn-secondary" id="btn-export-json">📤 Tam yedek indir</button>
+      <button class="btn-secondary" id="btn-reset-demo" style="color:var(--danger)">🔄 A1'e sıfırla</button>
+    </div>
+  </div>
+</div>
 
-    function safeReadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return (parsed !== null && typeof parsed === 'object') ? parsed : fallback;
-      } catch (e) {
-        return fallback;
-      }
+<!-- ============ MODAL: DÜZENLE ============ -->
+<div class="modal-backdrop" id="edit-modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Kartı düzenle">
+    <div class="modal-header"><h2>✏️ Kartı düzenle</h2><button class="btn-close" id="btn-close-edit" aria-label="Kapat">&times;</button></div>
+    <input type="hidden" id="edit-concept-id" />
+    <div class="form-group"><label for="edit-native-word">Anadil kelime</label><input type="text" id="edit-native-word" /></div>
+    <div class="form-group"><label for="edit-target-word">Hedef dil karşılığı</label><input type="text" id="edit-target-word" /></div>
+    <div class="form-row">
+      <div class="form-group"><label for="edit-deck-name">Deste</label><input type="text" id="edit-deck-name" /></div>
+      <div class="form-group"><label for="edit-phonetic-word">Okunuş</label><input type="text" id="edit-phonetic-word" /></div>
+    </div>
+    <div class="form-group"><label for="edit-example">Örnek cümle (hedef dil)</label><input type="text" id="edit-example" /></div>
+    <button class="btn-primary" id="btn-save-edit">💾 Kaydet</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ============ VERİ ============ */
+const LANGUAGES = [
+  { code: 'tr-TR', name: '🇹🇷 Türkçe', dir: 'ltr' }, { code: 'en-US', name: '🇺🇸 English (US)', dir: 'ltr' },
+  { code: 'de-DE', name: '🇩🇪 Deutsch', dir: 'ltr' }, { code: 'fr-FR', name: '🇫🇷 Français', dir: 'ltr' },
+  { code: 'es-ES', name: '🇪🇸 Español', dir: 'ltr' }, { code: 'it-IT', name: '🇮🇹 Italiano', dir: 'ltr' },
+  { code: 'ru-RU', name: '🇷🇺 Русский', dir: 'ltr' }, { code: 'ar-SA', name: '🇸🇦 العربية', dir: 'rtl' },
+  { code: 'ja-JP', name: '🇯🇵 日本語', dir: 'ltr' }, { code: 'ko-KR', name: '🇰🇷 한국어', dir: 'ltr' },
+  { code: 'zh-CN', name: '🇨🇳 中文', dir: 'ltr' }
+];
+const LANG_CODES = LANGUAGES.map(l => l.code);
+const DEFAULT_DECK = 'A1 Temel';
+// Sütun sırası: tr, en, de, fr, es, it, ru, ar, ja, ko, zh
+const EMB_ROWS = [
+  ['Merhaba','Hello','Hallo','Salut','Hola','Ciao','Привет','مرحبا','こんにちは','안녕하세요','你好'],
+  ['Teşekkür ederim','Thank you','Danke','Merci','Gracias','Grazie','Спасибо','شكرا لك','ありがとう','감사합니다','谢谢'],
+  ['Evet','Yes','Ja','Oui','Sí','Sì','Да','نعم','はい','네','是'],
+  ['Hayır','No','Nein','Non','No','No','Нет','لا','いいえ','아니요','不'],
+  ['Lütfen','Please','Bitte','S’il vous plaît','Por favor','Per favore','Пожалуйста','من فضلك','お願いします','부탁합니다','请'],
+  ['Günaydın','Good morning','Guten Morgen','Bonjour','Buenos días','Buongiorno','Доброе утро','صباح الخير','おはようございます','좋은 아침입니다','早上好'],
+  ['İyi geceler','Good night','Gute Nacht','Bonne nuit','Buenas noches','Buonanotte','Спокойной ночи','تصبح على خير','おやすみなさい','안녕히 주무세요','晚安'],
+  ['Nasılsın?','How are you?','Wie geht es dir?','Comment ça va ?','¿Cómo estás?','Come stai?','Как дела?','كيف حالك؟','お元気ですか','잘 지내세요?','你好吗？'],
+  ['Su','Water','Wasser','Eau','Agua','Acqua','Вода','ماء','水','물','水'],
+  ['Ekmek','Bread','Brot','Pain','Pan','Pane','Хлеб','خبز','パン','빵','面包'],
+  ['Ev','House','Haus','Maison','Casa','Casa','Дом','بيت','家','집','房子'],
+  ['Okul','School','Schule','École','Escuela','Scuola','Школа','مدرسة','学校','학교','学校'],
+  ['Kitap','Book','Buch','Livre','Libro','Libro','Книга','كتاب','本','책','书'],
+  ['Arkadaş','Friend','Freund','Ami','Amigo','Amico','Друг','صديق','友達','친구','朋友'],
+  ['Bugün','Today','Heute','Aujourd’hui','Hoy','Oggi','Сегодня','اليوم','今日','오늘','今天']
+];
+const EMBEDDED_CONCEPTS = EMB_ROWS.map((r, i) => ({
+  id: 'a1_' + String(i + 1).padStart(2, '0'), deck: DEFAULT_DECK,
+  translations: Object.fromEntries(LANG_CODES.map((c, j) => [c, r[j]]))
+}));
+
+const BOX_DAYS = [0, 1, 3, 5, 10, 21, 45];
+const DAY_MS = 86400000;
+const K = { c: 'srs_multilang_concepts_v3', p: 'srs_multilang_progress_v3', s: 'srs_multilang_stats_v3', t: 'srs_multilang_settings_v3' };
+
+const I18N = {
+  tr: {
+    title: 'Kelime Kartları', due: 'Bugün', newBox: 'Yeni', d1: '1 Gün', d3: '3 Gün', d5: '5+ Gün', mastered: 'Öğrenildi',
+    again: 'Tekrar', hard: 'Zor', good: 'İyi', easy: 'Kolay', todayLbl: 'Bugün', dayUnit: 'Gün', undo: 'Geri Al',
+    show: 'Göster', hide: 'Gizle', stampKnow: 'BİLDİM', stampDont: 'BİLEMEDİM',
+    hint: 'Dokun veya Göster: çevir • Sağa kaydır: bildim • Sola kaydır: bilemedim • 1-4: puan',
+    listenTitle: 'Sesli dinle', micTitle: 'Telaffuz testi',
+    emptyDue: '🎉 Bugünkü tekrarlar ve yeni kart kotası tamamlandı!', emptyBox: 'Bu kutuda henüz kart yok.',
+    listening: 'Dinleniyor... Kelimeyi söyleyin', noSpeech: 'Tarayıcınız ses tanımayı desteklemiyor.',
+    storageErr: '⚠️ Veri kaydedilemedi (depolama dolu veya kapalı). Yedek indirin.', undone: '↩️ Son işlem geri alındı'
+  },
+  en: {
+    title: 'Flashcards', due: 'Today', newBox: 'New', d1: '1 Day', d3: '3 Days', d5: '5+ Days', mastered: 'Mastered',
+    again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy', todayLbl: 'Today', dayUnit: 'd', undo: 'Undo',
+    show: 'Show', hide: 'Hide', stampKnow: 'KNOW', stampDont: "DON'T KNOW",
+    hint: 'Tap or Show: flip • Swipe right: know • Swipe left: don’t know • 1-4: rate',
+    listenTitle: 'Listen', micTitle: 'Pronunciation test',
+    emptyDue: '🎉 All reviews and the daily new-card limit are done!', emptyBox: 'No cards in this box yet.',
+    listening: 'Listening... Say the word', noSpeech: 'Speech recognition is not supported in this browser.',
+    storageErr: '⚠️ Could not save data (storage full or blocked). Download a backup.', undone: '↩️ Last action undone'
+  }
+};
+const t = k => ((I18N[settings.uiLang] || I18N.tr)[k]) ?? I18N.tr[k] ?? k;
+
+/* ============ YARDIMCILAR ============ */
+const startOfDay = (ts = Date.now()) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (ts, n) => { const d = new Date(ts); d.setDate(d.getDate() + n); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const dateStr = (ts = Date.now()) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const clone = o => JSON.parse(JSON.stringify(o));
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+let storageWarned = false;
+function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function lsSet(key, val) {
+  try { localStorage.setItem(key, val); return true; }
+  catch (e) { if (!storageWarned) { storageWarned = true; showToast(t('storageErr')); } return false; }
+}
+function readJSON(key, fb) {
+  const raw = lsGet(key); if (raw === null) return fb;
+  try { const p = JSON.parse(raw); return (p && typeof p === 'object') ? p : fb; } catch (e) { return fb; }
+}
+
+/* ============ DURUM ============ */
+let concepts = [], progressMap = {};
+let stats = { date: dateStr(), studiedToday: 0, newIntroducedToday: 0, totalReviews: 0, totalCorrect: 0, streak: 0, lastStudyDate: '', lastBackupAt: 0, dailyHistory: {} };
+let settings = { nativeLang: 'tr-TR', targetLang: 'en-US', uiLang: 'tr', theme: 'dark', dailyNewLimit: 15, speechRate: 0.95, voiceMap: {}, autoSpeak: false };
+let activeTab = 'study', activeFilter = 'due', selectedDeck = 'ALL', studyMode = 'flip';
+let queue = [], currentCard = null, isFlipped = false, isAnimating = false, undoStack = null, toastTimer = null, recognizing = false;
+
+const saveConcepts = () => lsSet(K.c, JSON.stringify(concepts));
+const saveProgress = () => lsSet(K.p, JSON.stringify(progressMap));
+const saveStats = () => lsSet(K.s, JSON.stringify(stats));
+const saveSettings = () => lsSet(K.t, JSON.stringify(settings));
+const getPairKey = () => `${settings.nativeLang}->${settings.targetLang}`;
+
+function getCardState(id) {
+  const pk = getPairKey();
+  if (!progressMap[pk]) progressMap[pk] = {};
+  if (!progressMap[pk][id]) progressMap[pk][id] = { box: 0, nextReview: 0 };
+  return progressMap[pk][id];
+}
+const hasPair = c => !!(c.translations && c.translations[settings.nativeLang] && c.translations[settings.targetLang]);
+const inDeck = c => selectedDeck === 'ALL' || (c.deck || DEFAULT_DECK) === selectedDeck;
+const cardById = id => concepts.find(c => c.id === id);
+const isModalOpen = () => !!document.querySelector('.modal-backdrop.open');
+
+function currentStreak() {
+  if (!stats.lastStudyDate) return 0;
+  const today = dateStr(), y = dateStr(addDays(Date.now(), -1));
+  return (stats.lastStudyDate === today || stats.lastStudyDate === y) ? (stats.streak || 0) : 0;
+}
+function rolloverDay() {
+  const today = dateStr();
+  if (stats.date === today) return false;
+  stats.date = today; stats.studiedToday = 0; stats.newIntroducedToday = 0; undoStack = null;
+  saveStats(); return true;
+}
+
+/* ============ ESKİ SÜRÜM (v1) GÖÇÜ ============ */
+function migrateV1() {
+  const oc = readJSON('srs_multilang_concepts_v1', null);
+  if (!Array.isArray(oc)) return null;
+  const list = [];
+  oc.forEach(c => {
+    if (!c || !c.id) return;
+    const tr = {};
+    LANG_CODES.forEach(l => {
+      const e = c[l];
+      if (e && e.word) { tr[l] = String(e.word); if (e.phonetic) tr[l + '_phonetic'] = String(e.phonetic); if (e.example) tr[l + '_example'] = String(e.example); }
+    });
+    if (Object.keys(tr).length) list.push({ id: String(c.id), deck: 'Eski Sürüm', translations: tr });
+  });
+  const op = readJSON('srs_multilang_progress_v1', {}), progress = {};
+  Object.keys(op).forEach(pair => {
+    progress[pair] = {};
+    Object.keys(op[pair] || {}).forEach(id => {
+      const e = op[pair][id] || {};
+      progress[pair][id] = { box: Math.min(6, Math.max(0, parseInt(e.level, 10) || 0)), nextReview: e.nextReview ? startOfDay(e.nextReview) : 0 };
+    });
+  });
+  const nl = lsGet('srs_native_lang'), tl = lsGet('srs_target_lang');
+  if (LANG_CODES.includes(nl)) settings.nativeLang = nl;
+  if (LANG_CODES.includes(tl)) settings.targetLang = tl;
+  return list.length ? { concepts: list, progress } : null;
+}
+
+/* ============ BAŞLATMA ============ */
+function init() {
+  Object.assign(settings, readJSON(K.t, {}));
+  if (!settings.voiceMap || typeof settings.voiceMap !== 'object') settings.voiceMap = {};
+  if (!LANG_CODES.includes(settings.nativeLang)) settings.nativeLang = 'tr-TR';
+  if (!LANG_CODES.includes(settings.targetLang) || settings.targetLang === settings.nativeLang) settings.targetLang = settings.nativeLang === 'en-US' ? 'tr-TR' : 'en-US';
+
+  const rawC = lsGet(K.c); let list = null, migrated = null, fresh = false;
+  if (rawC !== null) {
+    try { const p = JSON.parse(rawC); if (Array.isArray(p)) list = p.filter(c => c && c.id && c.translations && typeof c.translations === 'object'); } catch (e) {}
+    if (list === null) lsSet(K.c + '_bak', rawC);
+  }
+  if (list === null) {
+    migrated = rawC === null ? migrateV1() : null;
+    list = migrated ? migrated.concepts : clone(EMBEDDED_CONCEPTS);
+    fresh = true;
+  }
+  concepts = list;
+  progressMap = migrated ? migrated.progress : readJSON(K.p, {});
+  Object.assign(stats, readJSON(K.s, {}));
+  if (!stats.dailyHistory || typeof stats.dailyHistory !== 'object') stats.dailyHistory = {};
+  if (!stats.lastStudyDate) stats.streak = 0;
+  if (fresh) { saveConcepts(); if (migrated) saveProgress(); }
+  rolloverDay();
+
+  if (!stats.lastBackupAt) { stats.lastBackupAt = Date.now(); }
+  else if (Date.now() - stats.lastBackupAt > 7 * DAY_MS) $('backup-banner').classList.add('show');
+  saveStats(); saveSettings();
+
+  document.documentElement.setAttribute('data-theme', settings.theme);
+  $('input-daily-limit').value = settings.dailyNewLimit;
+  $('input-speech-rate').value = settings.speechRate;
+  $('lbl-speech-rate').textContent = settings.speechRate + 'x';
+  $('chk-auto-speak').checked = !!settings.autoSpeak;
+
+  populateLanguageSelects(); populateDeckSelectors(); populateVoices();
+  if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
+  applyLocalization(); bindEvents(); bindSwipe(); rebuild();
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+/* ============ SEÇİCİLER ============ */
+function populateLanguageSelects() {
+  ['select-native', 'select-target'].forEach(id => { const s = $(id); s.innerHTML = ''; LANGUAGES.forEach(l => s.add(new Option(l.name, l.code))); });
+  $('select-native').value = settings.nativeLang; $('select-target').value = settings.targetLang;
+}
+function populateDeckSelectors() {
+  const decks = new Set(); concepts.forEach(c => decks.add(c.deck || DEFAULT_DECK));
+  if (selectedDeck !== 'ALL' && !decks.has(selectedDeck)) selectedDeck = 'ALL';
+  ['select-deck-filter', 'select-manage-deck'].forEach(id => {
+    const s = $(id), prev = id === 'select-deck-filter' ? selectedDeck : s.value;
+    s.innerHTML = ''; s.add(new Option('📁 Tüm Desteler', 'ALL'));
+    decks.forEach(d => s.add(new Option('🏷️ ' + d, d)));
+    s.value = (prev === 'ALL' || decks.has(prev)) ? prev : 'ALL';
+  });
+}
+function populateVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const sel = $('select-tts-voice'), pre = settings.targetLang.slice(0, 2).toLowerCase();
+  const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(pre));
+  sel.innerHTML = ''; sel.add(new Option('Varsayılan sistem sesi', ''));
+  voices.forEach(v => sel.add(new Option(`${v.name} (${v.lang})`, v.voiceURI)));
+  sel.value = settings.voiceMap[settings.targetLang] || '';
+}
+function applyLocalization() {
+  document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+  document.documentElement.lang = settings.uiLang;
+  $('btn-ui-lang').textContent = '🌐 ' + settings.uiLang.toUpperCase();
+  [['btn-speak', 'listenTitle'], ['btn-mic', 'micTitle']].forEach(([id, k]) => { $(id).title = t(k); $(id).setAttribute('aria-label', t(k)); });
+}
+
+/* ============ KUYRUK ============ */
+function scan() {
+  const today = startOfDay(), counts = { due: 0, 0: 0, 1: 0, 2: 0, 3: 0, mastered: 0 };
+  const dueRev = [], newPool = [], byFilter = [];
+  concepts.forEach(c => {
+    if (!hasPair(c) || !inDeck(c)) return;
+    const st = getCardState(c.id), box = st.box || 0;
+    if (box === 0) { counts[0]++; newPool.push(c.id); }
+    else {
+      if (box >= 6) counts.mastered++; else if (box === 1) counts[1]++; else if (box === 2) counts[2]++; else counts[3]++;
+      if ((st.nextReview || 0) <= today) dueRev.push({ id: c.id, over: today - (st.nextReview || 0) });
     }
+    const f = activeFilter;
+    if ((f === '0' && box === 0) || (f === '1' && box === 1) || (f === '2' && box === 2) || (f === '3' && box >= 3 && box < 6) || (f === 'mastered' && box >= 6)) byFilter.push(c.id);
+  });
+  dueRev.sort((a, b) => b.over - a.over);
+  const quota = Math.max(0, settings.dailyNewLimit - stats.newIntroducedToday);
+  const newAllowed = shuffle(newPool.slice(0, quota));
+  counts.due = dueRev.length + newAllowed.length;
+  return { counts, dueQueue: dueRev.map(r => r.id).concat(newAllowed), byFilter };
+}
+function renderCounts(c) {
+  ['due', '0', '1', '2', '3', 'mastered'].forEach(k => { $('stat-' + k).textContent = c[k]; });
+  $('session-badge').textContent = `🔥 ${currentStreak()} • ${stats.studiedToday}/${stats.studiedToday + c.due}`;
+}
+function rebuild() {
+  const s = scan();
+  queue = activeFilter === 'due' ? s.dueQueue : shuffle(s.byFilter);
+  renderCounts(s.counts);
+  refreshView();
+}
 
-    function getStartOfDay(ts = Date.now()) {
-      const d = new Date(ts);
-      d.setHours(0, 0, 0, 0);
-      return d.getTime();
+/* ============ KART GÖRÜNÜMÜ ============ */
+function renderDots(box) {
+  document.querySelectorAll('#level-dots .dot').forEach((d, i) => {
+    d.className = 'dot'; if (box >= 6) d.classList.add('mastered'); else if (i < box) d.classList.add('filled');
+  });
+}
+function updatePreviews(box) {
+  const u = t('dayUnit');
+  $('lbl-int-hard').textContent = `${BOX_DAYS[Math.max(1, box)]} ${u}`;
+  $('lbl-int-good').textContent = `${BOX_DAYS[Math.min(6, box + 1)]} ${u}`;
+  $('lbl-int-easy').textContent = `${BOX_DAYS[Math.min(6, box + 2)]} ${u}`;
+}
+function setFlipped(v) {
+  if (!currentCard) return;
+  isFlipped = v;
+  $('flashcard').classList.toggle('flipped', v);
+  $('card-translation').style.display = v ? 'block' : 'none';
+  const ex = $('card-example'); ex.style.display = (v && ex.textContent) ? 'block' : 'none';
+  $('btn-show').textContent = v ? t('hide') : t('show');
+  if (studyMode === 'type') $('audio-controls').style.display = v ? 'flex' : 'none';
+}
+function refreshView() {
+  while (queue.length) { const c = cardById(queue[0]); if (c && hasPair(c)) break; queue.shift(); }
+  const card = $('flashcard');
+  card.style.transform = ''; card.style.opacity = ''; card.style.transition = '';
+  card.classList.remove('flipped', 'animating-out', 'dragging');
+  $('speech-feedback').textContent = ''; $('typing-result').textContent = ''; $('typing-input').value = '';
+  document.querySelectorAll('.btn-rate').forEach(b => b.classList.remove('suggest'));
+  $('btn-undo').disabled = !undoStack;
+  isFlipped = false;
+
+  const w = $('card-word');
+  if (!queue.length) {
+    currentCard = null; renderDots(0);
+    $('card-deck-tag').style.display = 'none';
+    w.dir = 'ltr'; w.textContent = activeFilter === 'due' ? t('emptyDue') : t('emptyBox');
+    ['card-phonetic', 'card-translation', 'card-example'].forEach(i => { $(i).textContent = ''; $(i).style.display = 'none'; });
+    $('typing-box').classList.remove('show'); $('audio-controls').style.display = 'none';
+    $('btn-show').style.display = 'none'; $('rate-bar').style.visibility = 'hidden';
+    return;
+  }
+  currentCard = cardById(queue[0]);
+  const tr = currentCard.translations, tl = settings.targetLang, nl = settings.nativeLang;
+  const tm = LANGUAGES.find(l => l.code === tl), nm = LANGUAGES.find(l => l.code === nl);
+  const tw = tr[tl], nw = tr[nl], typeMode = studyMode === 'type';
+
+  $('card-deck-tag').style.display = ''; $('card-deck-tag').textContent = currentCard.deck || DEFAULT_DECK;
+  w.dir = (typeMode ? nm : tm).dir; w.textContent = typeMode ? nw : tw;
+  $('card-phonetic').style.display = ''; $('card-phonetic').textContent = typeMode ? '' : (tr[tl + '_phonetic'] || '');
+  const trEl = $('card-translation'); trEl.dir = (typeMode ? tm : nm).dir; trEl.textContent = typeMode ? tw : nw; trEl.style.display = 'none';
+  const exEl = $('card-example'); exEl.dir = tm.dir; exEl.textContent = tr[tl + '_example'] || ''; exEl.style.display = 'none';
+  $('typing-box').classList.toggle('show', typeMode);
+  $('audio-controls').style.display = typeMode ? 'none' : 'flex';
+  $('btn-show').style.display = ''; $('btn-show').textContent = t('show');
+  $('rate-bar').style.visibility = 'visible';
+
+  const st = getCardState(currentCard.id);
+  renderDots(st.box || 0); updatePreviews(st.box || 0);
+
+  if (settings.autoSpeak && !typeMode && activeTab === 'study' && !isModalOpen()) speak(tw);
+  if (typeMode && activeTab === 'study' && !isModalOpen() && window.matchMedia('(hover:hover)').matches) $('typing-input').focus({ preventScroll: true });
+}
+
+/* ============ PUANLAMA ============ */
+function processSRS(grade, dir = 0) {
+  if (!currentCard || isAnimating) return;
+  rolloverDay();
+  isAnimating = true;
+  const card = $('flashcard'), cc = currentCard;
+  if (dir) {
+    card.style.transition = 'transform .24s ease-out, opacity .24s';
+    card.style.transform = `translateX(${dir * 520}px) rotate(${dir * 22}deg)`; card.style.opacity = '0';
+  } else card.classList.add('animating-out');
+
+  const todayTs = startOfDay(), todayStr = dateStr();
+  const st = getCardState(cc.id), box0 = st.box || 0;
+  undoStack = {
+    id: cc.id, pair: getPairKey(), prev: { box: box0, nextReview: st.nextReview || 0 }, date: todayStr,
+    stats: { totalReviews: stats.totalReviews, totalCorrect: stats.totalCorrect, streak: stats.streak, lastStudyDate: stats.lastStudyDate, studiedToday: stats.studiedToday, newIntroducedToday: stats.newIntroducedToday },
+    hist: stats.dailyHistory[todayStr]
+  };
+
+  if (grade === 'again') { st.box = Math.max(1, (box0 || 1) - 2); st.nextReview = todayTs; }
+  else if (grade === 'hard') { st.box = Math.max(1, box0); st.nextReview = addDays(todayTs, BOX_DAYS[st.box]); }
+  else if (grade === 'good') { st.box = Math.min(6, box0 + 1); st.nextReview = addDays(todayTs, BOX_DAYS[st.box]); }
+  else { st.box = Math.min(6, box0 + 2); st.nextReview = addDays(todayTs, BOX_DAYS[st.box]); }
+
+  stats.totalReviews = (stats.totalReviews || 0) + 1;
+  if (grade !== 'again') stats.totalCorrect = (stats.totalCorrect || 0) + 1;
+  if (box0 === 0) stats.newIntroducedToday++;
+  stats.studiedToday++;
+  stats.dailyHistory[todayStr] = (stats.dailyHistory[todayStr] || 0) + 1;
+  if (stats.lastStudyDate !== todayStr) {
+    stats.streak = stats.lastStudyDate === dateStr(addDays(Date.now(), -1)) ? (stats.streak || 0) + 1 : 1;
+    stats.lastStudyDate = todayStr;
+  }
+  saveProgress(); saveStats();
+
+  queue.shift();
+  if (grade === 'again') queue.splice(Math.min(3, queue.length), 0, cc.id);
+  renderCounts(scan().counts);
+  setTimeout(() => { isAnimating = false; refreshView(); }, 240);
+}
+
+function undoLast() {
+  if (!undoStack || isAnimating) return;
+  const u = undoStack; undoStack = null;
+  if (!progressMap[u.pair]) progressMap[u.pair] = {};
+  progressMap[u.pair][u.id] = { ...u.prev };
+  Object.assign(stats, u.stats);
+  if (u.hist === undefined) delete stats.dailyHistory[u.date]; else stats.dailyHistory[u.date] = u.hist;
+  saveProgress(); saveStats();
+  showToast(t('undone'));
+  if (u.pair === getPairKey()) {
+    const i = queue.indexOf(u.id); if (i > -1) queue.splice(i, 1);
+    queue.unshift(u.id);
+    renderCounts(scan().counts); refreshView();
+  } else rebuild();
+}
+
+/* ============ KAYDIRMA (SAĞA = BİLDİM, SOLA = BİLEMEDİM) ============ */
+function bindSwipe() {
+  const wrap = $('card-container'), card = $('flashcard'), sk = $('stamp-know'), sd = $('stamp-dont');
+  let sx = 0, sy = 0, dx = 0, drag = false, moved = false, pid = null;
+  wrap.addEventListener('pointerdown', e => {
+    if (isAnimating || !currentCard || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest('button,input,select,textarea,a')) return;
+    drag = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; pid = e.pointerId;
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== pid) return;
+    const ddx = e.clientX - sx, ddy = e.clientY - sy;
+    if (!moved) {
+      if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return;
+      if (Math.abs(ddy) > Math.abs(ddx)) { drag = false; return; }   // dikey kaydırma: sayfa kaysın
+      moved = true; try { wrap.setPointerCapture(pid); } catch (_) {}
+      card.classList.add('dragging');
     }
+    dx = ddx;
+    card.style.transform = `translateX(${dx}px) rotate(${dx * 0.05}deg)`;
+    const o = Math.min(Math.max(Math.abs(dx) - 30, 0) / 70, 1);
+    sk.style.opacity = dx > 0 ? o : 0; sd.style.opacity = dx < 0 ? o : 0;
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== pid) return;
+    drag = false; card.classList.remove('dragging'); sk.style.opacity = 0; sd.style.opacity = 0;
+    const up = e.type === 'pointerup';
+    if (!moved) { if (up) setFlipped(!isFlipped); return; }          // hareket yoksa dokunuş: çevir
+    const th = Math.min(110, wrap.offsetWidth * 0.28);
+    if (up && dx > th) processSRS('good', 1);
+    else if (up && dx < -th) processSRS('again', -1);
+    else card.style.transform = '';
+  };
+  wrap.addEventListener('pointerup', end);
+  wrap.addEventListener('pointercancel', end);
+}
 
-    function getDateStr(ts = Date.now()) {
-      const d = new Date(ts);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/* ============ METİN KARŞILAŞTIRMA ============ */
+const ARTICLES = /^(?:(?:der|die|das|ein|eine|einen|einem|einer|le|la|les|un|une|des|el|los|las|una|unos|unas|il|lo|gli|the|an)\s+|l['’]\s*)/;
+function norm(s, lang) {
+  let x = (s || '').normalize('NFC').toLocaleLowerCase(lang).trim();
+  x = x.replace(ARTICLES, '').replace(/[\p{P}\p{S}]/gu, '').replace(/\s+/g, ' ').trim();
+  return x;
+}
+function similarity(a, b) {
+  if (a === b) return 1; if (!a.length || !b.length) return 0;
+  const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - dp[a.length][b.length] / Math.max(a.length, b.length);
+}
+function checkTyped() {
+  if (!currentCard || isAnimating) return;
+  const raw = $('typing-input').value.trim(); if (!raw) return;
+  const tl = settings.targetLang, expected = currentCard.translations[tl];
+  const score = similarity(norm(raw, tl), norm(expected, tl)), pct = Math.round(score * 100);
+  const res = $('typing-result'); let sug;
+  if (score === 1) { res.style.color = 'var(--success)'; res.textContent = '✅ Tam doğru!'; sug = 'good'; }
+  else if (score >= 0.8) { res.style.color = 'var(--warning)'; res.textContent = `🟡 Çok yakın (%${pct}): "${expected}"`; sug = 'hard'; }
+  else { res.style.color = 'var(--danger)'; res.textContent = `❌ Doğrusu: "${expected}"`; sug = 'again'; }
+  setFlipped(true);
+  document.querySelectorAll('.btn-rate').forEach(b => b.classList.toggle('suggest', b.dataset.grade === sug));
+  $('typing-input').blur();
+  if (score >= 0.8) speak(expected);
+}
+
+/* ============ SES ============ */
+function speak(text) {
+  if (!text || !('speechSynthesis' in window)) return;
+  const ss = window.speechSynthesis; ss.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = settings.targetLang; u.rate = settings.speechRate || 0.95;
+  const uri = settings.voiceMap[settings.targetLang];
+  if (uri) {
+    const v = ss.getVoices().find(x => x.voiceURI === uri);
+    if (v && v.lang.toLowerCase().replace('_', '-').startsWith(settings.targetLang.slice(0, 2).toLowerCase())) u.voice = v;
+  }
+  ss.speak(u);
+}
+function startMic() {
+  if (!currentCard || recognizing) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, fb = $('speech-feedback');
+  if (!SR) { fb.style.color = 'var(--danger)'; fb.textContent = t('noSpeech'); return; }
+  const tl = settings.targetLang, expected = norm(currentCard.translations[tl], tl), btn = $('btn-mic');
+  const r = new SR(); r.lang = tl; r.interimResults = false; r.maxAlternatives = 3;
+  recognizing = true; btn.classList.add('listening');
+  fb.style.color = 'var(--accent)'; fb.textContent = t('listening');
+  r.onresult = ev => {
+    let best = 0, heard = '';
+    for (let i = 0; i < ev.results[0].length; i++) {
+      const raw = ev.results[0][i].transcript, sc = similarity(norm(raw, tl), expected);
+      if (i === 0 || sc > best) { best = sc; heard = raw; }
     }
+    const pct = Math.round(best * 100);
+    fb.style.color = best >= 0.75 ? 'var(--success)' : 'var(--danger)';
+    fb.textContent = best >= 0.75 ? `✅ %${pct} eşleşme ("${heard}")` : `❌ %${pct} — Algılanan: "${heard}"`;
+  };
+  r.onerror = ev => { fb.style.color = 'var(--danger)'; fb.textContent = 'Mikrofon: ' + ev.error; };
+  r.onend = () => { recognizing = false; btn.classList.remove('listening'); };
+  try { r.start(); } catch (e) { recognizing = false; btn.classList.remove('listening'); }
+}
 
-    // Durum Değişkenleri
-    let concepts = [];
-    let progressMap = {};
-    let stats = {
-      date: getDateStr(),
-      studiedToday: 0,
-      newIntroducedToday: 0,
-      totalReviews: 0,
-      totalCorrect: 0,
-      streak: 1,
-      lastStudyDate: '',
-      lastBackupAt: 0,
-      dailyHistory: {}
-    };
-    let settings = {
-      nativeLang: 'tr-TR',
-      targetLang: 'en-US',
-      uiLang: 'tr',
-      theme: 'dark',
-      dailyNewLimit: 15,
-      speechRate: 0.95,
-      voiceURI: '',
-      autoSpeak: false
-    };
+/* ============ KELİME LİSTESİ ============ */
+function renderWordList() {
+  const q = $('input-search-words').value.trim().toLocaleLowerCase(settings.nativeLang), deckF = $('select-manage-deck').value;
+  const list = $('word-list'); list.innerHTML = '';
+  const nl = settings.nativeLang, tl = settings.targetLang;
+  const rows = concepts.filter(c => {
+    const nat = c.translations[nl] || '', tar = c.translations[tl] || '';
+    if (!nat && !tar) return false;
+    if (deckF !== 'ALL' && (c.deck || DEFAULT_DECK) !== deckF) return false;
+    return !q || nat.toLocaleLowerCase(nl).includes(q) || tar.toLocaleLowerCase(tl).includes(q);
+  });
+  $('manage-count-lbl').textContent = `${rows.length} kelime listeleniyor`;
+  rows.forEach(c => {
+    const nat = c.translations[nl] || '—', tar = c.translations[tl] || '—', st = getCardState(c.id);
+    const row = el('div', 'word-item'), info = el('div', 'word-item-info'), act = el('div', 'word-item-actions');
+    info.append(el('div', 'word-item-pair', `${tar} — ${nat}`), el('div', 'word-item-meta', `🏷️ ${c.deck || DEFAULT_DECK} • Kutu ${st.box || 0}`));
+    const be = el('button', 'btn-icon', '✏️'); be.title = 'Düzenle'; be.setAttribute('aria-label', 'Düzenle'); be.addEventListener('click', () => openEdit(c.id));
+    const bd = el('button', 'btn-icon', '🗑️'); bd.title = 'Sil'; bd.setAttribute('aria-label', 'Sil'); bd.addEventListener('click', () => deleteConcept(c.id));
+    act.append(be, bd); row.append(info, act); list.appendChild(row);
+  });
+}
+function deleteConcept(id) {
+  if (!confirm('Bu kelime havuzdan silinsin mi?')) return;
+  concepts = concepts.filter(c => c.id !== id);
+  Object.keys(progressMap).forEach(p => { delete progressMap[p][id]; });
+  if (undoStack && undoStack.id === id) undoStack = null;
+  saveProgress(); afterDataChange(); showToast('🗑️ Kelime silindi');
+}
+function openEdit(id) {
+  const c = cardById(id); if (!c) return;
+  const tr = c.translations, tl = settings.targetLang;
+  $('edit-concept-id').value = c.id;
+  $('edit-native-word').value = tr[settings.nativeLang] || ''; $('edit-target-word').value = tr[tl] || '';
+  $('edit-deck-name').value = c.deck || DEFAULT_DECK;
+  $('edit-phonetic-word').value = tr[tl + '_phonetic'] || ''; $('edit-example').value = tr[tl + '_example'] || '';
+  $('edit-modal-backdrop').classList.add('open');
+}
+function afterDataChange() {
+  saveConcepts(); populateDeckSelectors(); rebuild();
+  if (activeTab === 'words') renderWordList();
+}
 
-    let activeTab = 'study';
-    let activeFilter = 'due';
-    let selectedDeck = 'ALL';
-    let studyMode = 'flip';
-    let currentCard = null;
-    let isFlipped = false;
-    let isAnimating = false;
-    let undoStack = null;
-    let toastTimer = null;
+/* ============ İSTATİSTİK ============ */
+function renderStats() {
+  const acc = stats.totalReviews > 0 ? Math.round(stats.totalCorrect / stats.totalReviews * 100) : 100;
+  const valid = concepts.filter(hasPair), mastered = valid.filter(c => (getCardState(c.id).box || 0) >= 6).length;
+  $('kpi-streak').textContent = `${currentStreak()} Gün`; $('kpi-accuracy').textContent = `%${acc}`;
+  $('kpi-today').textContent = `${stats.studiedToday} Kart`; $('kpi-mastered').textContent = `${mastered} / ${valid.length}`;
+  const chart = $('weekly-chart'); chart.innerHTML = '';
+  const pts = []; let max = 5;
+  for (let i = 6; i >= 0; i--) {
+    const ts = addDays(Date.now(), -i), v = stats.dailyHistory[dateStr(ts)] || 0; if (v > max) max = v;
+    pts.push({ d: new Date(ts).toLocaleDateString(settings.uiLang === 'en' ? 'en-US' : 'tr-TR', { weekday: 'short' }), v });
+  }
+  pts.forEach(p => {
+    const col = el('div', 'bar-col'), bar = el('div', 'bar-fill');
+    bar.style.height = Math.max(4, Math.round(p.v / max * 100)) + '%';
+    col.append(el('span', 'bar-val', String(p.v)), bar, el('span', 'bar-day', p.d)); chart.appendChild(col);
+  });
+}
 
-    const I18N = {
-      tr: {
-        title: 'Kelime Kartları', add: 'Ekle & Ayar', due: 'Bugün', newBox: 'Yeni',
-        d1: '1 Gün', d3: '3 Gün', d5: '5+ Gün', mastered: 'Öğrenildi',
-        again: 'Tekrar', hard: 'Zor', good: 'İyi', easy: 'Kolay',
-        todayLbl: 'Bugün', dayUnit: 'Gün', undo: 'Geri Al',
-        hint: 'Boşluk/Dokun: Çevir • 1-4 veya Kaydır: Yanıtla',
-        listenTitle: 'Sesli Dinle', micTitle: 'Telaffuz Testi',
-        emptyDue: '🎉 Bugünkü tekrarlar ve yeni kart kotası tamamlandı!',
-        emptyBox: 'Bu kutuda henüz kart bulunmuyor.',
-        listening: 'Dinleniyor... Kelimeyi söyleyin',
-        noSpeech: 'Tarayıcınız ses tanımayı desteklemiyor.'
-      },
-      en: {
-        title: 'Flashcards', add: 'Add & Settings', due: 'Today', newBox: 'New',
-        d1: '1 Day', d3: '3 Days', d5: '5+ Days', mastered: 'Mastered',
-        again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy',
-        todayLbl: 'Today', dayUnit: 'd', undo: 'Undo',
-        hint: 'Space/Tap: Flip • 1-4 or Swipe: Rate',
-        listenTitle: 'Listen', micTitle: 'Pronunciation Test',
-        emptyDue: '🎉 All reviews and daily new card limit completed!',
-        emptyBox: 'No cards in this box yet.',
-        listening: 'Listening... Speak the word',
-        noSpeech: 'Speech recognition is not supported in this browser.'
-      }
-    };
+/* ============ İÇE / DIŞA AKTARMA ============ */
+function parseCSVLine(line, sep) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (ch === sep && !q) { out.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur.trim()); return out;
+}
+function validKey(k) { const base = k.replace(/_(phonetic|example)$/, ''); return LANG_CODES.includes(base); }
+function normEntry(v) {
+  if (typeof v === 'string') return { word: v.trim() };
+  if (v && typeof v === 'object') return { word: String(v.word || v.text || '').trim(), phonetic: String(v.phonetic || v.ipa || '').trim(), example: String(v.example || '').trim() };
+  return null;
+}
+function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+function importJSON(parsed) {
+  const isArr = Array.isArray(parsed);
+  const list = isArr ? parsed : (Array.isArray(parsed.concepts) ? parsed.concepts : (parsed.translations ? [parsed] : (Object.keys(parsed).some(validKey) ? [parsed] : [])));
+  let added = 0, merged = 0, progN = 0, statsOk = false;
+  list.forEach((item, idx) => {
+    if (!item || typeof item !== 'object') return;
+    const src = (item.translations && typeof item.translations === 'object') ? item.translations : item, clean = {};
+    Object.keys(src).forEach(k => {
+      if (!validKey(k)) return;
+      const n = normEntry(src[k]); if (!n) return;
+      if (/_(phonetic|example)$/.test(k)) { if (n.word) clean[k] = n.word; return; }
+      if (n.word) { clean[k] = n.word; if (n.phonetic) clean[k + '_phonetic'] = n.phonetic; if (n.example) clean[k + '_example'] = n.example; }
+    });
+    if (!Object.keys(clean).some(k => LANG_CODES.includes(k))) return;
+    const ex = item.id ? cardById(String(item.id)) : null;
+    if (ex) { Object.keys(clean).forEach(k => { if (!ex.translations[k]) { ex.translations[k] = clean[k]; merged++; } }); }
+    else {
+      concepts.push({ id: item.id ? String(item.id).slice(0, 80) : `imp_${Date.now()}_${idx}`, deck: String(item.deck || item.pack || 'İçe Aktarılan').slice(0, 60), translations: clean });
+      added++;
     }
-
-    // ==================== PWA MANIFEST & SERVICE WORKER KAYDI ====================
-    function setupSingleFilePWA() {
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><rect x="28" y="42" width="136" height="108" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="8"/><text x="96" y="114" font-size="64" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="bold">Aa</text></svg>`;
-        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-
-        const manifestObj = {
-          name: 'Kelime Kartları — Çok Dilli Tekrar',
-          short_name: 'KelimeKart',
-          start_url: location.href,
-          display: 'standalone',
-          background_color: '#0f172a',
-          theme_color: '#0f172a',
-          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(link);
-
-        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          const swCode = `
-            const CACHE = 'kelime-kartlari-pwa-v3';
-            self.addEventListener('install', e => {
-              e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', '${location.href}'])).catch(() => {}));
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', e => {
-              e.waitUntil(self.clients.claim());
-            });
-            self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                fetch(e.request).then(res => {
-                  const copy = res.clone();
-                  caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-                  return res;
-                }).catch(() => caches.match(e.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-        }
-      } catch (e) {
-        console.warn('PWA kaydı atlandı:', e);
-      }
+  });
+  if (!isArr && parsed.progressMap && typeof parsed.progressMap === 'object') {
+    Object.keys(parsed.progressMap).forEach(pk => {
+      const src = parsed.progressMap[pk]; if (!/^[a-z]{2}-[A-Z]{2}->[a-z]{2}-[A-Z]{2}$/.test(pk) || !src || typeof src !== 'object') return;
+      if (!progressMap[pk]) progressMap[pk] = {};
+      Object.keys(src).forEach(id => {
+        const e = src[id]; if (!e || typeof e !== 'object') return;
+        progressMap[pk][id] = { box: Math.min(6, Math.max(0, Math.floor(+e.box) || 0)), nextReview: Math.max(0, +e.nextReview || 0) }; progN++;
+      });
+    });
+  }
+  if (!isArr && parsed.stats && typeof parsed.stats === 'object') {
+    const s = parsed.stats;
+    if ((+s.totalReviews || 0) > (stats.totalReviews || 0)) {
+      stats.totalReviews = +s.totalReviews || 0; stats.totalCorrect = +s.totalCorrect || 0;
+      stats.streak = +s.streak || 0; stats.lastStudyDate = /^\d{4}-\d\d-\d\d$/.test(s.lastStudyDate) ? s.lastStudyDate : '';
     }
-
-    function init() {
-      setupSingleFilePWA();
-
-      const loadedConcepts = safeReadJSON(KEY_CONCEPTS, null);
-      concepts = (Array.isArray(loadedConcepts) && loadedConcepts.length > 0)
-        ? loadedConcepts
-        : JSON.parse(JSON.stringify(EMBEDDED_CONCEPTS));
-      if (!loadedConcepts) saveAll();
-
-      progressMap = safeReadJSON(KEY_PROGRESS, {});
-      stats = Object.assign(stats, safeReadJSON(KEY_STATS, {}));
-      if (!stats.dailyHistory) stats.dailyHistory = {};
-      settings = Object.assign(settings, safeReadJSON(KEY_SETTINGS, {}));
-
-      const todayStr = getDateStr();
-      if (stats.date !== todayStr) {
-        const yStr = getDateStr(getStartOfDay() - DAY_MS);
-        if (stats.lastStudyDate && stats.lastStudyDate !== yStr && stats.lastStudyDate !== todayStr) {
-          stats.streak = 0;
-        }
-        stats.date = todayStr;
-        stats.studiedToday = 0;
-        stats.newIntroducedToday = 0;
-        saveStats();
-      }
-
-      document.documentElement.setAttribute('data-theme', settings.theme);
-      document.getElementById('input-daily-limit').value = settings.dailyNewLimit;
-      document.getElementById('input-speech-rate').value = settings.speechRate;
-      document.getElementById('lbl-speech-rate').textContent = `${settings.speechRate}x`;
-      document.getElementById('chk-auto-speak').checked = !!settings.autoSpeak;
-
-      if (!stats.lastBackupAt) {
-        stats.lastBackupAt = Date.now();
-        saveStats();
-      } else if (Date.now() - stats.lastBackupAt > 7 * DAY_MS) {
-        document.getElementById('backup-banner').classList.add('show');
-      }
-
-      populateLanguageSelects();
-      populateDeckSelectors();
-      populateVoices();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = populateVoices;
-      }
-      applyLocalization();
-      bindEvents();
-      refreshView();
+    Object.entries(s.dailyHistory || {}).forEach(([d, n]) => { if (/^\d{4}-\d\d-\d\d$/.test(d)) stats.dailyHistory[d] = Math.max(stats.dailyHistory[d] || 0, +n || 0); });
+    statsOk = true;
+  }
+  if (!added && !merged && !progN && !statsOk) { alert('Geçerli kavram veya ilerleme verisi bulunamadı.'); return; }
+  saveProgress(); saveStats(); undoStack = null; afterDataChange();
+  $('textarea-import').value = ''; closeModals();
+  showToast(`✅ ${added} kavram, ${merged} dil eklendi` + (progN ? ', ilerleme yüklendi' : ''));
+}
+function importCSV(text) {
+  const nl = settings.nativeLang, tl = settings.targetLang;
+  let added = 0, dup = 0;
+  text.split(/\r?\n/).forEach((line, idx) => {
+    const ln = line.trim(); if (!ln) return;
+    const sep = ln.includes(';') ? ';' : (ln.includes('\t') ? '\t' : ',');
+    const p = parseCSVLine(ln, sep);
+    if (idx === 0 && /^(anadil|native|kaynak|source)$/i.test(p[0])) return;   // başlık satırı
+    if (!p[0] || !p[1]) return;
+    const isDup = concepts.some(c => (c.translations[nl] || '').toLocaleLowerCase(nl) === p[0].toLocaleLowerCase(nl) && (c.translations[tl] || '').toLocaleLowerCase(tl) === p[1].toLocaleLowerCase(tl));
+    if (isDup) { dup++; return; }
+    const tr = { [nl]: p[0], [tl]: p[1] }; if (p[3]) tr[tl + '_phonetic'] = p[3]; if (p[4]) tr[tl + '_example'] = p[4];
+    concepts.push({ id: `csv_${Date.now()}_${idx}`, deck: (p[2] || 'CSV Paketi').slice(0, 60), translations: tr }); added++;
+  });
+  if (!added && !dup) { alert('Geçerli CSV satırı bulunamadı. Örnek: "Elma","Apple","Meyveler"'); return; }
+  afterDataChange(); $('textarea-import').value = ''; closeModals();
+  showToast(`✅ ${added} eklendi` + (dup ? `, ${dup} tekrar atlandı` : ''));
+}
+function parseAndMerge(raw) {
+  const s = (raw || '').trim(); if (!s) return;
+  let parsed = null, ok = false;
+  if (/^[\[{"]/.test(s)) {
+    try { parsed = JSON.parse(s); ok = true; }
+    catch (e1) {
+      if (s[0] === '"') { try { parsed = JSON.parse('{' + s + '}'); ok = true; } catch (e2) {} }
+      if (!ok && s[0] !== '"') { alert('JSON sözdizimi hatası (parantez ve virgülleri kontrol edin):\n' + e1.message); return; }
     }
-
-    function saveConcepts() { localStorage.setItem(KEY_CONCEPTS, JSON.stringify(concepts)); }
-    function saveProgress() { localStorage.setItem(KEY_PROGRESS, JSON.stringify(progressMap)); }
-    function saveStats()    { localStorage.setItem(KEY_STATS, JSON.stringify(stats)); }
-    function saveSettings() { localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings)); }
-    function saveAll()      { saveConcepts(); saveProgress(); saveStats(); saveSettings(); }
-
-    function getPairKey() { return `${settings.nativeLang}->${settings.targetLang}`; }
-
-    function getCardState(conceptId) {
-      const pair = getPairKey();
-      if (!progressMap[pair]) progressMap[pair] = {};
-      if (!progressMap[pair][conceptId]) {
-        progressMap[pair][conceptId] = { box: 0, nextReview: 0 };
-      }
-      return progressMap[pair][conceptId];
-    }
-
-    function populateLanguageSelects() {
-      const selN = document.getElementById('select-native');
-      const selT = document.getElementById('select-target');
-      selN.innerHTML = '';
-      selT.innerHTML = '';
-      LANGUAGES.forEach(l => {
-        selN.add(new Option(l.name, l.code));
-        selT.add(new Option(l.name, l.code));
-      });
-      selN.value = settings.nativeLang;
-      selT.value = settings.targetLang;
-    }
-
-    function populateDeckSelectors() {
-      const decks = new Set(['A1 Temel']);
-      concepts.forEach(c => { if (c.deck) decks.add(c.deck); });
-
-      ['select-deck-filter', 'select-manage-deck'].forEach(id => {
-        const sel = document.getElementById(id);
-        const prev = sel.value;
-        sel.innerHTML = '<option value="ALL">📁 Tüm Desteler</option>';
-        decks.forEach(d => sel.add(new Option(`🏷️ ${d}`, d)));
-        if ([...decks, 'ALL'].includes(prev)) sel.value = prev;
-      });
-    }
-
-    function populateVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const sel = document.getElementById('select-tts-voice');
-      const voices = window.speechSynthesis.getVoices();
-      const langPrefix = settings.targetLang.split('-')[0].toLowerCase();
-      const filtered = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
-
-      sel.innerHTML = '<option value="">Varsayılan Sistem Sesi</option>';
-      (filtered.length ? filtered : voices).forEach(v => {
-        sel.add(new Option(`${v.name} (${v.lang})`, v.voiceURI));
-      });
-      if (settings.voiceURI) sel.value = settings.voiceURI;
-    }
-
-    function applyLocalization() {
-      const t = I18N[settings.uiLang] || I18N.tr;
-      document.getElementById('btn-ui-lang').textContent = `🌐 ${settings.uiLang.toUpperCase()}`;
-      document.getElementById('ui-app-title').textContent = t.title;
-      document.getElementById('ui-btn-add').textContent = t.add;
-      document.getElementById('ui-box-due').textContent = t.due;
-      document.getElementById('ui-box-0').textContent = t.newBox;
-      document.getElementById('ui-box-1').textContent = t.d1;
-      document.getElementById('ui-box-2').textContent = t.d3;
-      document.getElementById('ui-box-3').textContent = t.d5;
-      document.getElementById('ui-box-mastered').textContent = t.mastered;
-      document.getElementById('ui-rate-again').textContent = t.again;
-      document.getElementById('ui-rate-hard').textContent = t.hard;
-      document.getElementById('ui-rate-good').textContent = t.good;
-      document.getElementById('ui-rate-easy').textContent = t.easy;
-      document.getElementById('lbl-int-again').textContent = t.todayLbl;
-      document.getElementById('ui-btn-undo').textContent = t.undo;
-      document.getElementById('ui-card-hint').textContent = t.hint;
-
-      const btnSpeak = document.getElementById('btn-speak');
-      const btnMic = document.getElementById('btn-mic');
-      btnSpeak.title = t.listenTitle;
-      btnSpeak.setAttribute('aria-label', t.listenTitle);
-      btnMic.title = t.micTitle;
-      btnMic.setAttribute('aria-label', t.micTitle);
-    }
-
-    function buildQueueAndStats() {
-      const valid = concepts.filter(c => {
-        const hasLangs = c.translations && c.translations[settings.nativeLang] && c.translations[settings.targetLang];
-        const matchDeck = selectedDeck === 'ALL' || (c.deck || 'A1 Temel') === selectedDeck;
-        return hasLangs && matchDeck;
-      });
-
-      const todayStart = getStartOfDay();
-      const counts = { due: 0, 0: 0, 1: 0, 2: 0, 3: 0, mastered: 0 };
-      const dueReviews = [];
-      const newPool = [];
-      const boxFiltered = [];
-
-      valid.forEach(c => {
-        const st = getCardState(c.id);
-        const box = st.box || 0;
-
-        if (box === 0) {
-          counts[0]++;
-          newPool.push(c);
-          if (activeFilter === '0') boxFiltered.push(c);
-        } else if (box >= 6) {
-          counts.mastered++;
-          if (activeFilter === 'mastered') boxFiltered.push(c);
-        } else {
-          if (box === 1) counts[1]++;
-          else if (box === 2) counts[2]++;
-          else counts[3]++;
-
-          if (st.nextReview <= todayStart) {
-            dueReviews.push({ concept: c, overdue: todayStart - st.nextReview });
-          }
-          if (activeFilter === '1' && box === 1) boxFiltered.push(c);
-          if (activeFilter === '2' && box === 2) boxFiltered.push(c);
-          if (activeFilter === '3' && box >= 3 && box < 6) boxFiltered.push(c);
-        }
-      });
-
-      dueReviews.sort((a, b) => b.overdue - a.overdue);
-      const remainingNewQuota = Math.max(0, settings.dailyNewLimit - stats.newIntroducedToday);
-      const allowedNewCards = newPool.slice(0, remainingNewQuota);
-      counts.due = dueReviews.length + allowedNewCards.length;
-
-      const dailyGoal = Math.max(settings.dailyNewLimit, counts.due + stats.studiedToday);
-      document.getElementById('session-badge').textContent = `🔥 ${stats.streak}g • ${stats.studiedToday}/${dailyGoal}`;
-
-      document.getElementById('stat-due').textContent = counts.due;
-      document.getElementById('stat-0').textContent = counts[0];
-      document.getElementById('stat-1').textContent = counts[1];
-      document.getElementById('stat-2').textContent = counts[2];
-      document.getElementById('stat-3').textContent = counts[3];
-      document.getElementById('stat-mastered').textContent = counts.mastered;
-
-      if (activeFilter === 'due') {
-        const shuffledNew = [...allowedNewCards].sort(() => Math.random() - 0.5);
-        return [...dueReviews.map(r => r.concept), ...shuffledNew];
-      }
-      return boxFiltered;
-    }
-
-    function updateRatingPreviews(box) {
-      const t = I18N[settings.uiLang] || I18N.tr;
-      const bHard = Math.max(1, box);
-      const bGood = Math.min(6, box + 1);
-      const bEasy = Math.min(6, box + 2);
-      document.getElementById('lbl-int-hard').textContent = `${BOX_DAYS[bHard]} ${t.dayUnit}`;
-      document.getElementById('lbl-int-good').textContent = `${BOX_DAYS[bGood]} ${t.dayUnit}`;
-      document.getElementById('lbl-int-easy').textContent = `${BOX_DAYS[bEasy]} ${t.dayUnit}`;
-    }
-
-    function renderDots(box) {
-      document.querySelectorAll('#level-dots .dot').forEach((d, idx) => {
-        d.className = 'dot';
-        if (box >= 6) d.classList.add('mastered');
-        else if (idx < box) d.classList.add('filled');
-      });
-    }
-
-    function refreshView() {
-      const queue = buildQueueAndStats();
-      isFlipped = false;
-      document.getElementById('speech-feedback').textContent = '';
-      document.getElementById('typing-result').textContent = '';
-      document.getElementById('typing-input').value = '';
-      document.getElementById('btn-undo').disabled = !undoStack;
-
-      const cardEl = document.getElementById('flashcard');
-      const wordEl = document.getElementById('card-word');
-      const phonEl = document.getElementById('card-phonetic');
-      const transEl = document.getElementById('card-translation');
-      const deckTagEl = document.getElementById('card-deck-tag');
-      const typingBox = document.getElementById('typing-box');
-      const controlsEl = document.getElementById('audio-controls');
-      const actionRow = document.getElementById('action-row');
-
-      cardEl.classList.remove('flipped', 'animating-out');
-
-      const targetMeta = LANGUAGES.find(l => l.code === settings.targetLang) || { dir: 'ltr' };
-      const nativeMeta = LANGUAGES.find(l => l.code === settings.nativeLang) || { dir: 'ltr' };
-
-      if (queue.length === 0) {
-        currentCard = null;
-        const t = I18N[settings.uiLang] || I18N.tr;
-        renderDots(0);
-        deckTagEl.style.display = 'none';
-        wordEl.dir = 'ltr';
-        wordEl.textContent = activeFilter === 'due' ? t.emptyDue : t.emptyBox;
-        phonEl.textContent = '';
-        transEl.style.display = 'none';
-        typingBox.classList.remove('show');
-        controlsEl.style.display = 'none';
-        actionRow.style.visibility = 'hidden';
-        return;
-      }
-
-      currentCard = queue[0];
-      const st = getCardState(currentCard.id);
-      const targetWord = currentCard.translations[settings.targetLang];
-      const targetPhonetic = currentCard.translations[`${settings.targetLang}_phonetic`] || '';
-      const nativeWord = currentCard.translations[settings.nativeLang];
-
-      deckTagEl.style.display = 'inline-block';
-      deckTagEl.textContent = currentCard.deck || 'A1 Temel';
-
-      if (studyMode === 'type') {
-        // Yazarak cevap modunda ön yüzde anadil sorulur, kullanıcı hedef dili yazar
-        wordEl.dir = nativeMeta.dir;
-        wordEl.textContent = nativeWord;
-        phonEl.textContent = '';
-        transEl.dir = targetMeta.dir;
-        transEl.textContent = targetWord;
-        transEl.style.display = 'none';
-        typingBox.classList.add('show');
-      } else {
-        wordEl.dir = targetMeta.dir;
-        wordEl.textContent = targetWord;
-        phonEl.textContent = targetPhonetic;
-        transEl.dir = nativeMeta.dir;
-        transEl.textContent = nativeWord;
-        transEl.style.display = 'none';
-        typingBox.classList.remove('show');
-      }
-
-      const btnSpeak = document.getElementById('btn-speak');
-      btnSpeak.dataset.word = targetWord;
-      btnSpeak.dataset.lang = settings.targetLang;
-
-      renderDots(st.box || 0);
-      updateRatingPreviews(st.box || 0);
-      controlsEl.style.display = 'flex';
-      actionRow.style.visibility = 'visible';
-
-      if (settings.autoSpeak && studyMode === 'flip' && activeTab === 'study') {
-        speakWordFromButton();
-      }
-    }
-
-    function flipCard() {
-      if (!currentCard || isAnimating) return;
-      isFlipped = !isFlipped;
-      const cardEl = document.getElementById('flashcard');
-      const transEl = document.getElementById('card-translation');
-      cardEl.classList.toggle('flipped', isFlipped);
-      transEl.style.display = isFlipped ? 'block' : 'none';
-    }
-
-    function checkTypedAnswer() {
-      if (!currentCard) return;
-      const userRaw = document.getElementById('typing-input').value.trim();
-      const expectedRaw = currentCard.translations[settings.targetLang];
-      const resEl = document.getElementById('typing-result');
-      const transEl = document.getElementById('card-translation');
-
-      if (!userRaw) return;
-
-      const score = levenshteinSimilarity(cleanArticlesAndPunct(userRaw), cleanArticlesAndPunct(expectedRaw));
-      const pct = Math.round(score * 100);
-      transEl.style.display = 'block';
-      isFlipped = true;
-
-      if (score === 1) {
-        resEl.style.color = 'var(--success)';
-        resEl.textContent = '✅ Tam Doğru!';
-        speakWordFromButton();
-      } else if (score >= 0.8) {
-        resEl.style.color = 'var(--warning)';
-        resEl.textContent = `🟡 Çok Yakın (%${pct}): "${expectedRaw}"`;
-        speakWordFromButton();
-      } else {
-        resEl.style.color = 'var(--danger)';
-        resEl.textContent = `❌ Doğrusu: "${expectedRaw}"`;
-      }
-    }
-
-    function processSRS(grade) {
-      if (!currentCard || isAnimating) return;
-      isAnimating = true;
-
-      document.getElementById('flashcard').classList.add('animating-out');
-
-      const st = getCardState(currentCard.id);
-      const prevState = { box: st.box, nextReview: st.nextReview };
-      const wasNew = (st.box || 0) === 0;
-      const todayStart = getStartOfDay();
-      const todayStr = getDateStr();
-
-      stats.totalReviews = (stats.totalReviews || 0) + 1;
-      if (grade !== 'again') {
-        stats.totalCorrect = (stats.totalCorrect || 0) + 1;
-      }
-
-      if (grade === 'again') {
-        st.box = Math.max(1, (st.box || 1) - 2);
-        st.nextReview = todayStart;
-        const idx = concepts.findIndex(c => c.id === currentCard.id);
-        if (idx > -1) {
-          const [moved] = concepts.splice(idx, 1);
-          concepts.push(moved);
-          saveConcepts();
-        }
-      } else if (grade === 'hard') {
-        st.box = Math.max(1, st.box || 1);
-        st.nextReview = todayStart + (BOX_DAYS[st.box] * DAY_MS);
-      } else if (grade === 'good') {
-        st.box = Math.min(6, (st.box || 0) + 1);
-        st.nextReview = todayStart + (BOX_DAYS[st.box] * DAY_MS);
-      } else if (grade === 'easy') {
-        st.box = Math.min(6, (st.box || 0) + 2);
-        st.nextReview = todayStart + (BOX_DAYS[st.box] * DAY_MS);
-      }
-
-      if (wasNew) stats.newIntroducedToday++;
-      stats.studiedToday++;
-      stats.dailyHistory[todayStr] = (stats.dailyHistory[todayStr] || 0) + 1;
-
-      if (stats.lastStudyDate !== todayStr) {
-        stats.streak = (stats.streak || 0) + 1;
-        stats.lastStudyDate = todayStr;
-      }
-
-      undoStack = { pair: getPairKey(), conceptId: currentCard.id, prevState, wasNew };
-      saveProgress();
-      saveStats();
-
-      setTimeout(() => {
-        isAnimating = false;
-        refreshView();
-      }, 240);
-    }
-
-    function undoLastAction(e) {
-      if (e) e.stopPropagation();
-      if (!undoStack || isAnimating) return;
-
-      const { pair, conceptId, prevState, wasNew } = undoStack;
-      if (progressMap[pair] && progressMap[pair][conceptId]) {
-        progressMap[pair][conceptId] = { ...prevState };
-      }
-      if (wasNew && stats.newIntroducedToday > 0) stats.newIntroducedToday--;
-      if (stats.studiedToday > 0) stats.studiedToday--;
-
-      undoStack = null;
-      saveProgress();
-      saveStats();
-      showToast('↩️ Son işlem geri alındı');
-      refreshView();
-    }
-
-    function speakWordFromButton(e) {
-      if (e) e.stopPropagation();
-      const btn = document.getElementById('btn-speak');
-      const word = btn.dataset.word;
-      const lang = btn.dataset.lang;
-      if (!word || !('speechSynthesis' in window)) return;
-
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(word);
-      utter.lang = lang;
-      utter.rate = settings.speechRate || 0.95;
-
-      if (settings.voiceURI) {
-        const match = window.speechSynthesis.getVoices().find(v => v.voiceURI === settings.voiceURI);
-        if (match) utter.voice = match;
-      }
-      window.speechSynthesis.speak(utter);
-    }
-
-    function cleanArticlesAndPunct(str) {
-      return (str || '')
-        .toLowerCase()
-        .replace(/^(der|die|das|ein|eine|einen|einem|einer|le|la|les|l'|un|une|des|el|los|las|una|unos|unas|il|lo|i|gli|the|a|an)\s+/i, '')
-        .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?¿¡'"’]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function levenshteinSimilarity(a, b) {
-      if (a === b) return 1;
-      if (!a.length || !b.length) return 0;
-      const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
-      for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-      for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-        }
-      }
-      return 1 - dp[a.length][b.length] / Math.max(a.length, b.length);
-    }
-
-    function startPronunciationCheck(e) {
-      if (e) e.stopPropagation();
-      if (!currentCard) return;
-
-      const t = I18N[settings.uiLang] || I18N.tr;
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const feedbackEl = document.getElementById('speech-feedback');
-      const micBtn = document.getElementById('btn-mic');
-
-      if (!SpeechRecognition) {
-        feedbackEl.style.color = 'var(--danger)';
-        feedbackEl.textContent = t.noSpeech;
-        return;
-      }
-
-      const recognition = new SpeechRecognition();
-      recognition.lang = settings.targetLang;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 3;
-
-      micBtn.classList.add('listening');
-      feedbackEl.style.color = 'var(--accent)';
-      feedbackEl.textContent = t.listening;
-
-      recognition.onresult = (event) => {
-        micBtn.classList.remove('listening');
-        const expected = cleanArticlesAndPunct(currentCard.translations[settings.targetLang]);
-        let bestScore = 0;
-        let bestHeard = '';
-
-        for (let i = 0; i < event.results[0].length; i++) {
-          const raw = event.results[0][i].transcript;
-          if (i === 0) bestHeard = raw;
-          const score = levenshteinSimilarity(cleanArticlesAndPunct(raw), expected);
-          if (score > bestScore) {
-            bestScore = score;
-            bestHeard = raw;
-          }
-        }
-
-        const pct = Math.round(bestScore * 100);
-        if (bestScore >= 0.75) {
-          feedbackEl.style.color = 'var(--success)';
-          feedbackEl.textContent = `✅ %${pct} Eşleşme ("${bestHeard}")`;
-        } else {
-          feedbackEl.style.color = 'var(--danger)';
-          feedbackEl.textContent = `❌ %${pct} — Algılanan: "${bestHeard}"`;
-        }
-      };
-
-      recognition.onerror = (err) => {
-        micBtn.classList.remove('listening');
-        feedbackEl.style.color = 'var(--danger)';
-        feedbackEl.textContent = `Mikrofon: ${err.error}`;
-      };
-
-      recognition.onend = () => micBtn.classList.remove('listening');
-      recognition.start();
-    }
-
-    // ==================== KELİME LİSTESİ & YÖNETİMİ ====================
-    function renderWordList() {
-      const q = document.getElementById('input-search-words').value.trim().toLowerCase();
-      const deckF = document.getElementById('select-manage-deck').value;
-      const listEl = document.getElementById('word-list');
-      listEl.innerHTML = '';
-
-      const filtered = concepts.filter(c => {
-        const nat = (c.translations?.[settings.nativeLang] || '');
-        const tar = (c.translations?.[settings.targetLang] || '');
-        if (!nat && !tar) return false;
-        const deckOk = deckF === 'ALL' || (c.deck || 'A1 Temel') === deckF;
-        const queryOk = !q || nat.toLowerCase().includes(q) || tar.toLowerCase().includes(q);
-        return deckOk && queryOk;
-      });
-
-      document.getElementById('manage-count-lbl').textContent = `${filtered.length} kelime listeleniyor`;
-
-      filtered.forEach(c => {
-        const nat = c.translations[settings.nativeLang] || '—';
-        const tar = c.translations[settings.targetLang] || '—';
-        const st = getCardState(c.id);
-
-        const row = document.createElement('div');
-        row.className = 'word-item';
-        row.innerHTML = `
-          <div class="word-item-info">
-            <div class="word-item-pair">${escapeHtml(tar)} <span style="color:var(--text-muted); font-weight:400;">—</span> ${escapeHtml(nat)}</div>
-            <div class="word-item-meta">🏷️ ${escapeHtml(c.deck || 'A1 Temel')} • Kutu ${st.box || 0}</div>
-          </div>
-          <div class="word-item-actions">
-            <button class="btn-icon btn-edit-item" data-id="${c.id}" title="Düzenle">✏️</button>
-            <button class="btn-icon btn-del-item" data-id="${c.id}" title="Sil">🗑️</button>
-          </div>
-        `;
-        listEl.appendChild(row);
-      });
-
-      listEl.querySelectorAll('.btn-edit-item').forEach(btn => {
-        btn.addEventListener('click', () => openEditModal(btn.dataset.id));
-      });
-
-      listEl.querySelectorAll('.btn-del-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!confirm('Bu kelime havuzdan silinsin mi?')) return;
-          concepts = concepts.filter(c => c.id !== btn.dataset.id);
-          saveConcepts();
-          populateDeckSelectors();
-          renderWordList();
-          refreshView();
-          showToast('🗑️ Kelime silindi');
-        });
-      });
-    }
-
-    function openEditModal(conceptId) {
-      const c = concepts.find(item => item.id === conceptId);
-      if (!c) return;
-      document.getElementById('edit-concept-id').value = c.id;
-      document.getElementById('edit-native-word').value = c.translations[settings.nativeLang] || '';
-      document.getElementById('edit-target-word').value = c.translations[settings.targetLang] || '';
-      document.getElementById('edit-deck-name').value = c.deck || 'A1 Temel';
-      document.getElementById('edit-phonetic-word').value = c.translations[`${settings.targetLang}_phonetic`] || '';
-      document.getElementById('edit-modal-backdrop').classList.add('open');
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    // ==================== İSTATİSTİK & HAFTALIK GRAFİK ====================
-    function renderStatsDashboard() {
-      const acc = stats.totalReviews > 0 ? Math.round((stats.totalCorrect / stats.totalReviews) * 100) : 100;
-      const valid = concepts.filter(c => c.translations?.[settings.nativeLang] && c.translations?.[settings.targetLang]);
-      const masteredCount = valid.filter(c => (getCardState(c.id).box || 0) >= 6).length;
-
-      document.getElementById('kpi-streak').textContent = `${stats.streak} Gün`;
-      document.getElementById('kpi-accuracy').textContent = `%${acc}`;
-      document.getElementById('kpi-today').textContent = `${stats.studiedToday} Kart`;
-      document.getElementById('kpi-mastered').textContent = `${masteredCount} / ${valid.length}`;
-
-      const chartEl = document.getElementById('weekly-chart');
-      chartEl.innerHTML = '';
-      const days = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-      const points = [];
-      let maxVal = 5;
-
-      for (let i = 6; i >= 0; i--) {
-        const ts = getStartOfDay() - i * DAY_MS;
-        const dStr = getDateStr(ts);
-        const val = stats.dailyHistory[dStr] || 0;
-        if (val > maxVal) maxVal = val;
-        points.push({ dayName: days[new Date(ts).getDay()], val });
-      }
-
-      points.forEach(p => {
-        const heightPct = Math.round((p.val / maxVal) * 100);
-        const col = document.createElement('div');
-        col.className = 'bar-col';
-        col.innerHTML = `
-          <span class="bar-val">${p.val}</span>
-          <div class="bar-fill" style="height:${Math.max(4, heightPct)}%;"></div>
-          <span class="bar-day">${p.dayName}</span>
-        `;
-        chartEl.appendChild(col);
-      });
-    }
-
-    // ==================== CSV & JSON İÇE AKTARMA ====================
-    function parseCSVLine(line, sep) {
-      const result = [];
-      let current = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (ch === sep && !inQuotes) {
-          result.push(current.trim());
-          current = '';
-        } else {
-          current += ch;
-        }
-      }
-      result.push(current.trim());
-      return result;
-    }
-
-    function parseAndMergeData(rawText) {
-      const trimmed = (rawText || '').trim();
-      if (!trimmed) return;
-
-      const normalizeEntry = (val) => {
-        if (typeof val === 'string') return { word: val.trim(), phonetic: '' };
-        if (val && typeof val === 'object') {
-          return { word: (val.word || val.text || '').trim(), phonetic: (val.phonetic || val.ipa || '').trim() };
-        }
-        return null;
-      };
-
-      if (trimmed.startsWith('{') || trimmed.startsWith('[') || trimmed.startsWith('"')) {
-        try {
-          const jsonReady = trimmed.startsWith('"') ? `{${trimmed}}` : trimmed;
-          const parsed = JSON.parse(jsonReady);
-          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.concepts) ? parsed.concepts : [parsed]);
-
-          let addedCount = 0;
-          let mergedLangCount = 0;
-
-          list.forEach((item, idx) => {
-            if (!item || typeof item !== 'object') return;
-            const source = item.translations || item;
-            const cleanTrans = {};
-            let hasLang = false;
-
-            Object.keys(source).forEach(key => {
-              if (['id', 'deck', 'pack', 'exportedAt', 'progressMap', 'stats'].includes(key)) return;
-              const norm = normalizeEntry(source[key]);
-              if (norm && norm.word) {
-                cleanTrans[key] = norm.word;
-                if (norm.phonetic) cleanTrans[`${key}_phonetic`] = norm.phonetic;
-                hasLang = true;
-              }
-            });
-
-            if (!hasLang) return;
-
-            const existing = item.id ? concepts.find(c => c.id === item.id) : null;
-            if (existing) {
-              Object.keys(cleanTrans).forEach(langKey => {
-                if (!existing.translations[langKey]) {
-                  existing.translations[langKey] = cleanTrans[langKey];
-                  mergedLangCount++;
-                }
-              });
-            } else {
-              concepts.push({
-                id: item.id || `imp_${Date.now()}_${idx}`,
-                deck: item.deck || item.pack || 'İçe Aktarılan',
-                translations: cleanTrans
-              });
-              addedCount++;
-            }
-          });
-
-          let restoredProgress = 0;
-          if (!Array.isArray(parsed) && parsed.progressMap && typeof parsed.progressMap === 'object') {
-            Object.keys(parsed.progressMap).forEach(pairKey => {
-              if (!progressMap[pairKey]) progressMap[pairKey] = {};
-              Object.assign(progressMap[pairKey], parsed.progressMap[pairKey]);
-              restoredProgress++;
-            });
-            saveProgress();
-          }
-
-          if (addedCount > 0 || mergedLangCount > 0 || restoredProgress > 0) {
-            saveConcepts();
-            populateDeckSelectors();
-            refreshView();
-            renderWordList();
-            document.getElementById('textarea-import').value = '';
-            document.getElementById('modal-backdrop').classList.remove('open');
-            showToast(`✅ ${addedCount} kavram, ${mergedLangCount} dil eklendi` + (restoredProgress ? ', ilerleme yüklendi!' : '!'));
-          } else {
-            alert('Geçerli kavram veya ilerleme verisi bulunamadı.');
-          }
-          return;
-        } catch (e) {
-          alert('JSON sözdizimi hatası (parantez/virgül kontrol edin). CSV olarak işlenmedi:\n' + e.message);
-          return;
-        }
-      }
-
-      const lines = trimmed.split(/\r?\n/);
-      let addedCsv = 0;
-      let skippedDup = 0;
-
-      lines.forEach((line, idx) => {
-        const cleanLine = line.trim();
-        if (!cleanLine || cleanLine.includes('{') || cleanLine.includes('}')) return;
-        const sep = cleanLine.includes(';') ? ';' : (cleanLine.includes('\t') ? '\t' : ',');
-        const parts = parseCSVLine(cleanLine, sep).filter(Boolean);
-
-        if (parts.length >= 2) {
-          const natVal = parts[0];
-          const tarVal = parts[1];
-          const deckVal = parts[2] || 'CSV Paketi';
-          const isDup = concepts.some(c =>
-            c.translations &&
-            (c.translations[settings.nativeLang] || '').toLowerCase() === natVal.toLowerCase() &&
-            (c.translations[settings.targetLang] || '').toLowerCase() === tarVal.toLowerCase()
-          );
-
-          if (isDup) skippedDup++;
-          else {
-            concepts.push({
-              id: `csv_${Date.now()}_${idx}`,
-              deck: deckVal,
-              translations: { [settings.nativeLang]: natVal, [settings.targetLang]: tarVal }
-            });
-            addedCsv++;
-          }
-        }
-      });
-
-      if (addedCsv > 0 || skippedDup > 0) {
-        saveConcepts();
-        populateDeckSelectors();
-        refreshView();
-        renderWordList();
-        document.getElementById('textarea-import').value = '';
-        document.getElementById('modal-backdrop').classList.remove('open');
-        showToast(`✅ ${addedCsv} eklendi` + (skippedDup ? `, ${skippedDup} tekrar atlandı` : ''));
-      } else {
-        alert('Geçerli CSV satırı bulunamadı.');
-      }
-    }
-
-    function exportBackup() {
-      const payload = { exportedAt: new Date().toISOString(), concepts, progressMap, stats };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `kelime-kartlari-yedek-${getDateStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      stats.lastBackupAt = Date.now();
-      saveStats();
-      document.getElementById('backup-banner').classList.remove('show');
-      showToast('📤 Tam yedek indirildi');
-    }
-
-    // ==================== OLAY BAĞLANTILARI ====================
-    function bindEvents() {
-      // Sekme Geçişleri
-      document.querySelectorAll('.nav-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-          document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-          tab.classList.add('active');
-          activeTab = tab.dataset.tab;
-          document.getElementById(`view-${activeTab}`).classList.add('active');
-
-          if (activeTab === 'words') renderWordList();
-          if (activeTab === 'stats') renderStatsDashboard();
-          if (activeTab === 'study') refreshView();
-        });
-      });
-
-      // Dil & Deste & Mod Seçimleri
-      document.getElementById('select-native').addEventListener('change', (e) => {
-        settings.nativeLang = e.target.value;
-        saveSettings();
-        refreshView();
-        if (activeTab === 'words') renderWordList();
-      });
-
-      document.getElementById('select-target').addEventListener('change', (e) => {
-        settings.targetLang = e.target.value;
-        saveSettings();
-        populateVoices();
-        refreshView();
-        if (activeTab === 'words') renderWordList();
-      });
-
-      document.getElementById('btn-swap-langs').addEventListener('click', () => {
-        [settings.nativeLang, settings.targetLang] = [settings.targetLang, settings.nativeLang];
-        document.getElementById('select-native').value = settings.nativeLang;
-        document.getElementById('select-target').value = settings.targetLang;
-        saveSettings();
-        populateVoices();
-        refreshView();
-      });
-
-      document.getElementById('select-deck-filter').addEventListener('change', (e) => {
-        selectedDeck = e.target.value;
-        refreshView();
-      });
-
-      document.getElementById('select-study-mode').addEventListener('change', (e) => {
-        studyMode = e.target.value;
-        refreshView();
-      });
-
-      // Tema & UI Dili
-      document.getElementById('btn-theme').addEventListener('click', () => {
-        settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', settings.theme);
-        saveSettings();
-      });
-
-      document.getElementById('btn-ui-lang').addEventListener('click', () => {
-        settings.uiLang = settings.uiLang === 'tr' ? 'en' : 'tr';
-        saveSettings();
-        applyLocalization();
-        refreshView();
-      });
-
-      // Kutu Filtreleri
-      document.querySelectorAll('.stat-box').forEach(box => {
-        const activate = () => {
-          document.querySelectorAll('.stat-box').forEach(b => b.classList.remove('active'));
-          box.classList.add('active');
-          activeFilter = box.dataset.filter;
-          refreshView();
-        };
-        box.addEventListener('click', activate);
-        box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } });
-      });
-
-      // Kart Etkileşimi
-      const flashcard = document.getElementById('flashcard');
-      flashcard.addEventListener('click', (e) => {
-        if (e.target.closest('button') || e.target.closest('input')) return;
-        flipCard();
-      });
-      flashcard.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT') return;
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); }
-      });
-
-      document.getElementById('btn-check-type').addEventListener('click', checkTypedAnswer);
-      document.getElementById('typing-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); checkTypedAnswer(); }
-      });
-
-      document.getElementById('btn-speak').addEventListener('click', speakWordFromButton);
-      document.getElementById('btn-mic').addEventListener('click', startPronunciationCheck);
-      document.getElementById('btn-undo').addEventListener('click', undoLastAction);
-
-      document.querySelectorAll('.btn-rate').forEach(btn => {
-        btn.addEventListener('click', () => processSRS(btn.dataset.grade));
-      });
-
-      // Kaydırma & Klavye
-      let touchStartX = 0;
-      flashcard.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-      flashcard.addEventListener('touchend', (e) => {
-        const dx = e.changedTouches[0].screenX - touchStartX;
-        if (Math.abs(dx) > 65) processSRS(dx > 0 ? 'good' : 'again');
-      }, { passive: true });
-
-      document.addEventListener('keydown', (e) => {
-        if (document.getElementById('modal-backdrop').classList.contains('open')) return;
-        if (document.getElementById('edit-modal-backdrop').classList.contains('open')) return;
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-
-        if (e.code === 'Space') { e.preventDefault(); flipCard(); }
-        else if (e.key === 'ArrowLeft' || e.key === '1') processSRS('again');
-        else if (e.key === '2') processSRS('hard');
-        else if (e.key === 'ArrowRight' || e.key === '3') processSRS('good');
-        else if (e.key === '4') processSRS('easy');
-        else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undoLastAction();
-      });
-
-      // Kelime Listesi Arama & Filtre
-      document.getElementById('input-search-words').addEventListener('input', renderWordList);
-      document.getElementById('select-manage-deck').addEventListener('change', renderWordList);
-      document.getElementById('btn-open-add-from-list').addEventListener('click', () => {
-        document.getElementById('modal-backdrop').classList.add('open');
-      });
-
-      // Düzenleme Modalı Kaydet
-      document.getElementById('btn-close-edit').addEventListener('click', () => {
-        document.getElementById('edit-modal-backdrop').classList.remove('open');
-      });
-      document.getElementById('btn-save-edit').addEventListener('click', () => {
-        const id = document.getElementById('edit-concept-id').value;
-        const c = concepts.find(item => item.id === id);
-        if (!c) return;
-
-        const nat = document.getElementById('edit-native-word').value.trim();
-        const tar = document.getElementById('edit-target-word').value.trim();
-        const deck = document.getElementById('edit-deck-name').value.trim() || 'A1 Temel';
-        const phon = document.getElementById('edit-phonetic-word').value.trim();
-
-        if (!nat || !tar) return alert('Anadil ve hedef dil boş bırakılamaz.');
-        c.translations[settings.nativeLang] = nat;
-        c.translations[settings.targetLang] = tar;
-        c.deck = deck;
-        if (phon) c.translations[`${settings.targetLang}_phonetic`] = phon;
-        else delete c.translations[`${settings.targetLang}_phonetic`];
-
-        saveConcepts();
-        populateDeckSelectors();
-        renderWordList();
-        refreshView();
-        document.getElementById('edit-modal-backdrop').classList.remove('open');
-        showToast('💾 Kart güncellendi');
-      });
-
-      // Ana Ayarlar & Ekleme Modalı
-      const modal = document.getElementById('modal-backdrop');
-      document.getElementById('btn-open-modal').addEventListener('click', () => modal.classList.add('open'));
-      document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
-      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-
-      document.getElementById('input-daily-limit').addEventListener('change', (e) => {
-        settings.dailyNewLimit = Math.max(1, Math.min(200, parseInt(e.target.value, 10) || 15));
-        saveSettings();
-        refreshView();
-      });
-
-      document.getElementById('input-speech-rate').addEventListener('input', (e) => {
-        settings.speechRate = parseFloat(e.target.value) || 0.95;
-        document.getElementById('lbl-speech-rate').textContent = `${settings.speechRate}x`;
-        saveSettings();
-      });
-
-      document.getElementById('select-tts-voice').addEventListener('change', (e) => {
-        settings.voiceURI = e.target.value;
-        saveSettings();
-      });
-
-      document.getElementById('chk-auto-speak').addEventListener('change', (e) => {
-        settings.autoSpeak = e.target.checked;
-        saveSettings();
-      });
-
-      document.getElementById('btn-add-single').addEventListener('click', () => {
-        const wNat = document.getElementById('input-native-word').value.trim();
-        const wTar = document.getElementById('input-target-word').value.trim();
-        const deck = document.getElementById('input-deck-name').value.trim() || 'A1 Temel';
-        const phon = document.getElementById('input-phonetic-word').value.trim();
-
-        if (!wNat || !wTar) return alert('Lütfen anadil ve hedef dil alanlarını doldurun.');
-
-        const trans = { [settings.nativeLang]: wNat, [settings.targetLang]: wTar };
-        if (phon) trans[`${settings.targetLang}_phonetic`] = phon;
-
-        concepts.push({ id: `custom_${Date.now()}`, deck, translations: trans });
-        saveConcepts();
-        populateDeckSelectors();
-        document.getElementById('input-native-word').value = '';
-        document.getElementById('input-target-word').value = '';
-        document.getElementById('input-phonetic-word').value = '';
-        modal.classList.remove('open');
-        showToast('✅ Kart havuza eklendi');
-        refreshView();
-        if (activeTab === 'words') renderWordList();
-      });
-
-      document.getElementById('file-import').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => { document.getElementById('textarea-import').value = ev.target.result; };
-        reader.readAsText(file, 'UTF-8');
-      });
-
-      document.getElementById('btn-import-text').addEventListener('click', () => {
-        parseAndMergeData(document.getElementById('textarea-import').value);
-      });
-
-      document.getElementById('btn-export-json').addEventListener('click', exportBackup);
-      document.getElementById('btn-quick-backup').addEventListener('click', exportBackup);
-
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        if (!confirm('Tüm kelimeler ve ilerleme sıfırlanıp 15 A1 kartına dönülsün mü?')) return;
-        concepts = JSON.parse(JSON.stringify(EMBEDDED_CONCEPTS));
-        progressMap = {};
-        undoStack = null;
-        saveConcepts();
-        saveProgress();
-        populateDeckSelectors();
-        modal.classList.remove('open');
-        refreshView();
-        if (activeTab === 'words') renderWordList();
-        showToast('🔄 A1 başlangıç havuzuna dönüldü');
-      });
-    }
-
-    init();
-  </script>
+    if (ok && (!parsed || typeof parsed !== 'object')) ok = false;
+  }
+  if (ok) importJSON(parsed); else importCSV(s);
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ version: 3, exportedAt: new Date().toISOString(), concepts, progressMap, stats }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `kelime-kartlari-yedek-${dateStr()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  stats.lastBackupAt = Date.now(); saveStats();
+  $('backup-banner').classList.remove('show'); showToast('📤 Tam yedek indirildi');
+}
+
+function showToast(msg) {
+  const n = $('toast'); n.textContent = msg; n.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => n.classList.remove('show'), 2600);
+}
+
+/* ============ OLAYLAR ============ */
+function setTab(name) {
+  activeTab = name;
+  document.querySelectorAll('.nav-tab').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.view-section').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  if (name === 'words') renderWordList();
+  if (name === 'stats') renderStats();
+}
+function langChanged() {
+  $('select-native').value = settings.nativeLang; $('select-target').value = settings.targetLang;
+  saveSettings(); populateVoices(); undoStack = null; rebuild();
+  if (activeTab === 'words') renderWordList();
+}
+function bindEvents() {
+  document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+  $('select-native').addEventListener('change', e => { const v = e.target.value; if (v === settings.targetLang) settings.targetLang = settings.nativeLang; settings.nativeLang = v; langChanged(); });
+  $('select-target').addEventListener('change', e => { const v = e.target.value; if (v === settings.nativeLang) settings.nativeLang = settings.targetLang; settings.targetLang = v; langChanged(); });
+  $('btn-swap-langs').addEventListener('click', () => { [settings.nativeLang, settings.targetLang] = [settings.targetLang, settings.nativeLang]; langChanged(); });
+  $('select-deck-filter').addEventListener('change', e => { selectedDeck = e.target.value; rebuild(); });
+  $('select-study-mode').addEventListener('change', e => { studyMode = e.target.value; refreshView(); });
+
+  $('btn-theme').addEventListener('click', () => { settings.theme = settings.theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', settings.theme); saveSettings(); });
+  $('btn-ui-lang').addEventListener('click', () => { settings.uiLang = settings.uiLang === 'tr' ? 'en' : 'tr'; saveSettings(); applyLocalization(); renderCounts(scan().counts); refreshView(); if (activeTab === 'stats') renderStats(); });
+
+  document.querySelectorAll('.stat-box').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.stat-box').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-pressed', 'false'); });
+    b.classList.add('active'); b.setAttribute('aria-pressed', 'true'); activeFilter = b.dataset.filter; rebuild();
+  }));
+
+  $('btn-show').addEventListener('click', () => setFlipped(!isFlipped));
+  $('btn-check-type').addEventListener('click', checkTyped);
+  $('typing-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkTyped(); } });
+  $('btn-speak').addEventListener('click', () => speak($('btn-speak').dataset.word || (currentCard && currentCard.translations[settings.targetLang])));
+  $('btn-mic').addEventListener('click', startMic);
+  $('btn-undo').addEventListener('click', undoLast);
+  document.querySelectorAll('.btn-rate').forEach(b => b.addEventListener('click', () => processSRS(b.dataset.grade)));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModals(); return; }
+    if (activeTab !== 'study' || isModalOpen() || e.altKey) return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+    if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); } return; }
+    if (e.code === 'Space' || e.key === 'Enter') { if (tag === 'BUTTON') return; e.preventDefault(); setFlipped(!isFlipped); return; }
+    if (e.key === 'ArrowLeft' || e.key === '1') processSRS('again', e.key === 'ArrowLeft' ? -1 : 0);
+    else if (e.key === '2') processSRS('hard');
+    else if (e.key === 'ArrowRight' || e.key === '3') processSRS('good', e.key === 'ArrowRight' ? 1 : 0);
+    else if (e.key === '4') processSRS('easy');
+  });
+
+  $('input-search-words').addEventListener('input', renderWordList);
+  $('select-manage-deck').addEventListener('change', renderWordList);
+  const modal = $('modal-backdrop');
+  $('btn-open-add-from-list').addEventListener('click', () => modal.classList.add('open'));
+  $('btn-open-modal').addEventListener('click', () => modal.classList.add('open'));
+  $('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  $('btn-close-edit').addEventListener('click', () => $('edit-modal-backdrop').classList.remove('open'));
+
+  $('btn-save-edit').addEventListener('click', () => {
+    const c = cardById($('edit-concept-id').value); if (!c) return;
+    const nat = $('edit-native-word').value.trim(), tar = $('edit-target-word').value.trim();
+    if (!nat || !tar) { alert('Anadil ve hedef dil boş bırakılamaz.'); return; }
+    const tl = settings.targetLang, ph = $('edit-phonetic-word').value.trim(), ex = $('edit-example').value.trim();
+    c.translations[settings.nativeLang] = nat; c.translations[tl] = tar; c.deck = $('edit-deck-name').value.trim() || DEFAULT_DECK;
+    if (ph) c.translations[tl + '_phonetic'] = ph; else delete c.translations[tl + '_phonetic'];
+    if (ex) c.translations[tl + '_example'] = ex; else delete c.translations[tl + '_example'];
+    afterDataChange(); $('edit-modal-backdrop').classList.remove('open'); showToast('💾 Kart güncellendi');
+  });
+
+  $('input-daily-limit').addEventListener('change', e => { settings.dailyNewLimit = Math.max(1, Math.min(200, parseInt(e.target.value, 10) || 15)); e.target.value = settings.dailyNewLimit; saveSettings(); rebuild(); });
+  $('input-speech-rate').addEventListener('input', e => { settings.speechRate = parseFloat(e.target.value) || 0.95; $('lbl-speech-rate').textContent = settings.speechRate + 'x'; saveSettings(); });
+  $('select-tts-voice').addEventListener('change', e => { if (e.target.value) settings.voiceMap[settings.targetLang] = e.target.value; else delete settings.voiceMap[settings.targetLang]; saveSettings(); });
+  $('chk-auto-speak').addEventListener('change', e => { settings.autoSpeak = e.target.checked; saveSettings(); });
+
+  $('btn-add-single').addEventListener('click', () => {
+    const n = $('input-native-word').value.trim(), ta = $('input-target-word').value.trim();
+    if (!n || !ta) { alert('Lütfen anadil ve hedef dil alanlarını doldurun.'); return; }
+    const tl = settings.targetLang, ph = $('input-phonetic-word').value.trim(), ex = $('input-example').value.trim();
+    const tr = { [settings.nativeLang]: n, [tl]: ta }; if (ph) tr[tl + '_phonetic'] = ph; if (ex) tr[tl + '_example'] = ex;
+    concepts.push({ id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), deck: $('input-deck-name').value.trim() || DEFAULT_DECK, translations: tr });
+    ['input-native-word', 'input-target-word', 'input-phonetic-word', 'input-example'].forEach(i => { $(i).value = ''; });
+    afterDataChange(); modal.classList.remove('open'); showToast('✅ Kart eklendi');
+  });
+
+  $('file-import').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = ev => { $('textarea-import').value = ev.target.result; }; r.readAsText(f, 'UTF-8');
+  });
+  $('btn-import-text').addEventListener('click', () => parseAndMerge($('textarea-import').value));
+  $('btn-export-json').addEventListener('click', exportBackup);
+  $('btn-quick-backup').addEventListener('click', exportBackup);
+  $('btn-reset-demo').addEventListener('click', () => {
+    if (!confirm('Tüm kelimeler ve ilerleme silinip 15 kartlık A1 havuzuna dönülsün mü?')) return;
+    concepts = clone(EMBEDDED_CONCEPTS); progressMap = {}; undoStack = null;
+    saveProgress(); afterDataChange(); modal.classList.remove('open'); showToast('🔄 A1 havuzuna dönüldü');
+  });
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && rolloverDay()) rebuild(); });
+  setInterval(() => { if (rolloverDay()) rebuild(); }, 60000);
+}
+
+init();
+</script>
 </body>
 </html>
