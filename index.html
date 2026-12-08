@@ -137,36 +137,36 @@ textarea{min-height:85px;font-family:monospace;font-size:.76rem}
   <div class="brand"><span aria-hidden="true">🗂️</span><span id="ui-app-title" data-i18n="title">Kelime Kartları</span></div>
   <div class="session-pill" id="session-badge">🔥 0 • 0/0</div>
   <div class="header-actions">
-    <button class="btn-pill" id="btn-theme" aria-label="Tema">🌓</button>
-    <button class="btn-pill" id="btn-ui-lang" aria-label="Arayüz dili">🌐 TR</button>
-    <button class="btn-pill" id="btn-open-modal" aria-label="Ekle ve ayarlar">⚙️</button>
+    <button class="btn-pill" id="btn-theme" data-i18n-aria="ariaTheme">🌓</button>
+    <button class="btn-pill" id="btn-ui-lang" data-i18n-aria="ariaUiLang">🌐 TR</button>
+    <button class="btn-pill" id="btn-open-modal" data-i18n-aria="ariaSettings">⚙️</button>
   </div>
 </header>
 
 <div class="backup-banner" id="backup-banner">
-  <span>⚠️ 7 gündür yedek almadınız. Verilerinizi kaybetmemek için yedek indirin.</span>
-  <button class="btn-pill" id="btn-quick-backup">📤 Yedekle</button>
+  <span data-i18n="backupWarn">⚠️ 7 gündür yedek almadınız. Verilerinizi kaybetmemek için yedek indirin.</span>
+  <button class="btn-pill" id="btn-quick-backup" data-i18n="backupBtn">📤 Yedekle</button>
 </div>
 
 <section class="lang-bar">
-  <select id="select-native" aria-label="Anadil"></select>
-  <button class="btn-swap" id="btn-swap-langs" aria-label="Dilleri değiştir">⇄</button>
-  <select id="select-target" aria-label="Hedef dil"></select>
+  <select id="select-native" data-i18n-aria="ariaNative"></select>
+  <button class="btn-swap" id="btn-swap-langs" data-i18n-aria="ariaSwap">⇄</button>
+  <select id="select-target" data-i18n-aria="ariaTarget"></select>
 </section>
 
 <nav class="nav-tabs" role="tablist">
-  <button class="nav-tab active" role="tab" aria-selected="true" data-tab="study">🧠 Çalış</button>
-  <button class="nav-tab" role="tab" aria-selected="false" data-tab="words">📚 Kelimeler</button>
-  <button class="nav-tab" role="tab" aria-selected="false" data-tab="stats">📊 İstatistik</button>
+  <button class="nav-tab active" role="tab" aria-selected="true" data-tab="study" data-i18n="tabStudy">🧠 Çalış</button>
+  <button class="nav-tab" role="tab" aria-selected="false" data-tab="words" data-i18n="tabWords">📚 Kelimeler</button>
+  <button class="nav-tab" role="tab" aria-selected="false" data-tab="stats" data-i18n="tabStats">📊 İstatistik</button>
 </nav>
 
 <!-- ============ ÇALIŞ ============ -->
 <section class="view-section active" id="view-study">
   <div class="filter-bar">
-    <select id="select-deck-filter" aria-label="Deste"><option value="ALL">📁 Tüm Desteler</option></select>
-    <select id="select-study-mode" aria-label="Çalışma modu">
-      <option value="flip">🃏 Kart Çevirme</option>
-      <option value="type">⌨️ Yazarak Cevap</option>
+    <select id="select-deck-filter" data-i18n-aria="lblDeck"><option value="ALL">📁 Tüm Desteler</option></select>
+    <select id="select-study-mode" data-i18n-aria="ariaMode">
+      <option value="flip" data-i18n="modeFlip">🃏 Kart Çevirme</option>
+      <option value="type" data-i18n="modeType">⌨️ Yazarak Cevap</option>
     </select>
   </div>
 
@@ -183,7 +183,7 @@ textarea{min-height:85px;font-family:monospace;font-size:.76rem}
     <div class="card-container" id="card-container">
       <div class="swipe-stamp stamp-dont" id="stamp-dont" data-i18n="stampDont">BİLEMEDİM</div>
       <div class="swipe-stamp stamp-know" id="stamp-know" data-i18n="stampKnow">BİLDİM</div>
-      <div class="flashcard" id="flashcard" role="group" aria-label="Kelime kartı">
+      <div class="flashcard" id="flashcard" role="group" data-i18n-aria="ariaCard">
         <div class="card-top-bar">
           <div class="level-dots" id="level-dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
           <span class="deck-tag" id="card-deck-tag"></span>
@@ -196,8 +196,8 @@ textarea{min-height:85px;font-family:monospace;font-size:.76rem}
           <div class="word-example" id="card-example" style="display:none"></div>
           <div class="typing-box" id="typing-box">
             <div class="typing-row">
-              <input type="text" class="typing-input" id="typing-input" placeholder="Hedef dildeki karşılığını yazın..." autocomplete="off" autocapitalize="off" />
-              <button type="button" class="btn-check-type" id="btn-check-type">Kontrol</button>
+              <input type="text" class="typing-input" id="typing-input" placeholder="Hedef dildeki karşılığını yazın..." data-i18n-ph="typePh" autocomplete="off" autocapitalize="off" />
+              <button type="button" class="btn-check-type" id="btn-check-type" data-i18n="check">Kontrol</button>
             </div>
             <div class="typing-result" id="typing-result"></div>
           </div>
@@ -229,10 +229,10 @@ textarea{min-height:85px;font-family:monospace;font-size:.76rem}
 <section class="view-section" id="view-words">
   <div class="manage-pane">
     <div class="search-row">
-      <input type="text" id="input-search-words" placeholder="🔍 Kelime ara..." />
-      <select id="select-manage-deck"><option value="ALL">Tüm Desteler</option></select>
+      <input type="text" id="input-search-words" placeholder="🔍 Kelime ara..." data-i18n-ph="searchPh" />
+      <select id="select-manage-deck" data-i18n-aria="lblDeck"><option value="ALL">📁 Tüm Desteler</option></select>
     </div>
-    <div class="manage-meta"><span id="manage-count-lbl"></span><button class="btn-pill" id="btn-open-add-from-list">+ Yeni ekle</button></div>
+    <div class="manage-meta"><span id="manage-count-lbl"></span><button class="btn-pill" id="btn-open-add-from-list" data-i18n="addNew">+ Yeni ekle</button></div>
     <div class="word-list" id="word-list"></div>
   </div>
 </section>
@@ -241,13 +241,13 @@ textarea{min-height:85px;font-family:monospace;font-size:.76rem}
 <section class="view-section" id="view-stats">
   <div class="stats-pane">
     <div class="kpi-grid">
-      <div class="kpi-card"><span class="kpi-val" id="kpi-streak"></span><span class="kpi-lbl">🔥 Kesintisiz seri</span></div>
-      <div class="kpi-card"><span class="kpi-val" id="kpi-accuracy"></span><span class="kpi-lbl">🎯 Doğruluk oranı</span></div>
-      <div class="kpi-card"><span class="kpi-val" id="kpi-today"></span><span class="kpi-lbl">📅 Bugün çalışılan</span></div>
-      <div class="kpi-card"><span class="kpi-val" id="kpi-mastered"></span><span class="kpi-lbl">🏆 Öğrenilen (seçili dil çifti)</span></div>
+      <div class="kpi-card"><span class="kpi-val" id="kpi-streak"></span><span class="kpi-lbl" data-i18n="kpiStreak">🔥 Kesintisiz seri</span></div>
+      <div class="kpi-card"><span class="kpi-val" id="kpi-accuracy"></span><span class="kpi-lbl" data-i18n="kpiAcc">🎯 Doğruluk oranı</span></div>
+      <div class="kpi-card"><span class="kpi-val" id="kpi-today"></span><span class="kpi-lbl" data-i18n="kpiToday">📅 Bugün çalışılan</span></div>
+      <div class="kpi-card"><span class="kpi-val" id="kpi-mastered"></span><span class="kpi-lbl" data-i18n="kpiMastered">🏆 Öğrenilen (seçili dil çifti)</span></div>
     </div>
     <div class="chart-card">
-      <div class="chart-title">📈 Son 7 günlük çalışma</div>
+      <div class="chart-title" data-i18n="chart7">📈 Son 7 günlük çalışma</div>
       <div class="bar-chart" id="weekly-chart"></div>
     </div>
   </div>
@@ -258,54 +258,54 @@ textarea{min-height:85px;font-family:monospace;font-size:.76rem}
 <!-- ============ MODAL: EKLE / AYAR / YEDEK ============ -->
 <div class="modal-backdrop" id="modal-backdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
-    <div class="modal-header"><h2 id="ui-modal-title">Kelime ekle, ayarlar ve yedek</h2><button class="btn-close" id="btn-close-modal" aria-label="Kapat">&times;</button></div>
+    <div class="modal-header"><h2 id="ui-modal-title" data-i18n="modalTitle">Kelime ekle, ayarlar ve yedek</h2><button class="btn-close" id="btn-close-modal" data-i18n-aria="close">&times;</button></div>
     <div class="form-row">
-      <div class="form-group"><label for="input-native-word">Anadil kelime</label><input type="text" id="input-native-word" placeholder="Örn: Elma" /></div>
-      <div class="form-group"><label for="input-target-word">Hedef dil karşılığı</label><input type="text" id="input-target-word" placeholder="Örn: Apple" /></div>
+      <div class="form-group"><label for="input-native-word" data-i18n="lblNative">Anadil kelime</label><input type="text" id="input-native-word" placeholder="Örn: Elma" data-i18n-ph="phNative" /></div>
+      <div class="form-group"><label for="input-target-word" data-i18n="lblTarget">Hedef dil karşılığı</label><input type="text" id="input-target-word" placeholder="Örn: Apple" data-i18n-ph="phTarget" /></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label for="input-deck-name">Deste (isteğe bağlı)</label><input type="text" id="input-deck-name" placeholder="Örn: Okul 6. Sınıf" /></div>
-      <div class="form-group"><label for="input-phonetic-word">Okunuş (isteğe bağlı)</label><input type="text" id="input-phonetic-word" placeholder="Örn: /ˈæp.əl/" /></div>
+      <div class="form-group"><label for="input-deck-name" data-i18n="lblDeckOpt">Deste (isteğe bağlı)</label><input type="text" id="input-deck-name" placeholder="Örn: Okul 6. Sınıf" data-i18n-ph="phDeck" /></div>
+      <div class="form-group"><label for="input-phonetic-word" data-i18n="lblPhonOpt">Okunuş (isteğe bağlı)</label><input type="text" id="input-phonetic-word" placeholder="Örn: /ˈæp.əl/" data-i18n-ph="phPhon" /></div>
     </div>
-    <div class="form-group"><label for="input-example">Örnek cümle, hedef dilde (isteğe bağlı)</label><input type="text" id="input-example" /></div>
-    <button class="btn-primary" id="btn-add-single">+ Kartı ekle</button>
-    <div class="note">Kart, üstte seçili dil çiftine eklenir.</div>
+    <div class="form-group"><label for="input-example" data-i18n="lblExampleOpt">Örnek cümle, hedef dilde (isteğe bağlı)</label><input type="text" id="input-example" /></div>
+    <button class="btn-primary" id="btn-add-single" data-i18n="addCard">+ Kartı ekle</button>
+    <div class="note" data-i18n="addNote">Kart, üstte seçili dil çiftine eklenir.</div>
     <div class="divider"></div>
     <div class="form-row">
-      <div class="form-group"><label for="input-daily-limit">Günlük yeni kart limiti</label><input type="number" id="input-daily-limit" min="1" max="200" value="15" /></div>
-      <div class="form-group"><label for="input-speech-rate">Ses hızı: <span id="lbl-speech-rate">0.95x</span></label><input type="range" id="input-speech-rate" min="0.6" max="1.4" step="0.05" value="0.95" /></div>
+      <div class="form-group"><label for="input-daily-limit" data-i18n="lblDailyLimit">Günlük yeni kart limiti</label><input type="number" id="input-daily-limit" min="1" max="200" value="15" /></div>
+      <div class="form-group"><label for="input-speech-rate"><span data-i18n="lblSpeechRate">Ses hızı:</span> <span id="lbl-speech-rate">0.95x</span></label><input type="range" id="input-speech-rate" min="0.6" max="1.4" step="0.05" value="0.95" /></div>
     </div>
-    <div class="form-group"><label for="select-tts-voice">Seslendirmen (hedef dil)</label><select id="select-tts-voice"><option value="">Varsayılan sistem sesi</option></select></div>
-    <label class="checkbox-row"><input type="checkbox" id="chk-auto-speak" /><span>Yeni kart açılınca hedef kelimeyi otomatik seslendir</span></label>
+    <div class="form-group"><label for="select-tts-voice" data-i18n="lblVoice">Seslendirmen (hedef dil)</label><select id="select-tts-voice"><option value="">Varsayılan sistem sesi</option></select></div>
+    <label class="checkbox-row"><input type="checkbox" id="chk-auto-speak" /><span data-i18n="autoSpeak">Yeni kart açılınca hedef kelimeyi otomatik seslendir</span></label>
     <div class="divider"></div>
     <div class="form-group">
-      <label for="file-import">Yedek geri yükle veya paket içe aktar (JSON / CSV)</label>
+      <label for="file-import" data-i18n="lblImport">Yedek geri yükle veya paket içe aktar (JSON / CSV)</label>
       <input type="file" id="file-import" accept=".json,.csv,.txt" style="font-size:.78rem" />
-      <textarea id="textarea-import" placeholder='Yedek JSON veya CSV yapıştırın. Örn: "Elma","Apple","Meyveler"'></textarea>
-      <div class="note">CSV sütunları: anadil ; hedef ; deste ; okunuş ; örnek cümle. Aktif dil çiftine eklenir.</div>
+      <textarea id="textarea-import" placeholder='Yedek JSON veya CSV yapıştırın. Örn: "Elma","Apple","Meyveler"' data-i18n-ph="phImport"></textarea>
+      <div class="note" data-i18n="importNote">CSV sütunları: anadil ; hedef ; deste ; okunuş ; örnek cümle. Aktif dil çiftine eklenir.</div>
     </div>
-    <button class="btn-secondary" id="btn-import-text">📥 İçeri aktar</button>
+    <button class="btn-secondary" id="btn-import-text" data-i18n="importBtn">📥 İçeri aktar</button>
     <div class="divider"></div>
     <div class="form-row">
-      <button class="btn-secondary" id="btn-export-json">📤 Tam yedek indir</button>
-      <button class="btn-secondary" id="btn-reset-demo" style="color:var(--danger)">🔄 A1'e sıfırla</button>
+      <button class="btn-secondary" id="btn-export-json" data-i18n="exportBtn">📤 Tam yedek indir</button>
+      <button class="btn-secondary" id="btn-reset-demo" style="color:var(--danger)" data-i18n="resetBtn">🔄 A1'e sıfırla</button>
     </div>
   </div>
 </div>
 
 <!-- ============ MODAL: DÜZENLE ============ -->
 <div class="modal-backdrop" id="edit-modal-backdrop">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Kartı düzenle">
-    <div class="modal-header"><h2>✏️ Kartı düzenle</h2><button class="btn-close" id="btn-close-edit" aria-label="Kapat">&times;</button></div>
+  <div class="modal" role="dialog" aria-modal="true" data-i18n-aria="editTitle">
+    <div class="modal-header"><h2 data-i18n="editTitle">✏️ Kartı düzenle</h2><button class="btn-close" id="btn-close-edit" data-i18n-aria="close">&times;</button></div>
     <input type="hidden" id="edit-concept-id" />
-    <div class="form-group"><label for="edit-native-word">Anadil kelime</label><input type="text" id="edit-native-word" /></div>
-    <div class="form-group"><label for="edit-target-word">Hedef dil karşılığı</label><input type="text" id="edit-target-word" /></div>
+    <div class="form-group"><label for="edit-native-word" data-i18n="lblNative">Anadil kelime</label><input type="text" id="edit-native-word" /></div>
+    <div class="form-group"><label for="edit-target-word" data-i18n="lblTarget">Hedef dil karşılığı</label><input type="text" id="edit-target-word" /></div>
     <div class="form-row">
-      <div class="form-group"><label for="edit-deck-name">Deste</label><input type="text" id="edit-deck-name" /></div>
-      <div class="form-group"><label for="edit-phonetic-word">Okunuş</label><input type="text" id="edit-phonetic-word" /></div>
+      <div class="form-group"><label for="edit-deck-name" data-i18n="lblDeck">Deste</label><input type="text" id="edit-deck-name" /></div>
+      <div class="form-group"><label for="edit-phonetic-word" data-i18n="lblPhon">Okunuş</label><input type="text" id="edit-phonetic-word" /></div>
     </div>
-    <div class="form-group"><label for="edit-example">Örnek cümle (hedef dil)</label><input type="text" id="edit-example" /></div>
-    <button class="btn-primary" id="btn-save-edit">💾 Kaydet</button>
+    <div class="form-group"><label for="edit-example" data-i18n="lblExample">Örnek cümle (hedef dil)</label><input type="text" id="edit-example" /></div>
+    <button class="btn-primary" id="btn-save-edit" data-i18n="save">💾 Kaydet</button>
   </div>
 </div>
 
@@ -360,7 +360,35 @@ const I18N = {
     listenTitle: 'Sesli dinle', micTitle: 'Telaffuz testi',
     emptyDue: '🎉 Bugünkü tekrarlar ve yeni kart kotası tamamlandı!', emptyBox: 'Bu kutuda henüz kart yok.',
     listening: 'Dinleniyor... Kelimeyi söyleyin', noSpeech: 'Tarayıcınız ses tanımayı desteklemiyor.',
-    storageErr: '⚠️ Veri kaydedilemedi (depolama dolu veya kapalı). Yedek indirin.', undone: '↩️ Son işlem geri alındı'
+    storageErr: '⚠️ Veri kaydedilemedi (depolama dolu veya kapalı). Yedek indirin.', undone: '↩️ Son işlem geri alındı',
+    titleFull: 'Kelime Kartları — Çok Dilli Akıllı Tekrar', ariaTheme: 'Tema', ariaUiLang: 'Arayüz dili', ariaSettings: 'Ekle ve ayarlar',
+    backupWarn: '⚠️ 7 gündür yedek almadınız. Verilerinizi kaybetmemek için yedek indirin.', backupBtn: '📤 Yedekle',
+    ariaNative: 'Anadil', ariaTarget: 'Hedef dil', ariaSwap: 'Dilleri değiştir', ariaMode: 'Çalışma modu', ariaCard: 'Kelime kartı',
+    tabStudy: '🧠 Çalış', tabWords: '📚 Kelimeler', tabStats: '📊 İstatistik',
+    modeFlip: '🃏 Kart Çevirme', modeType: '⌨️ Yazarak Cevap', allDecks: '📁 Tüm Desteler',
+    typePh: 'Hedef dildeki karşılığını yazın...', check: 'Kontrol', searchPh: '🔍 Kelime ara...', addNew: '+ Yeni ekle',
+    kpiStreak: '🔥 Kesintisiz seri', kpiAcc: '🎯 Doğruluk oranı', kpiToday: '📅 Bugün çalışılan', kpiMastered: '🏆 Öğrenilen (seçili dil çifti)',
+    chart7: '📈 Son 7 günlük çalışma', daysVal: '{n} Gün', dayVal1: '{n} Gün', cardsVal: '{n} Kart', cardVal1: '{n} Kart', accVal: '%{n}', phPhon: 'Örn: /ˈæp.əl/',
+    modalTitle: 'Kelime ekle, ayarlar ve yedek', close: 'Kapat',
+    lblNative: 'Anadil kelime', lblTarget: 'Hedef dil karşılığı', phNative: 'Örn: Elma', phTarget: 'Örn: Apple',
+    lblDeck: 'Deste', lblDeckOpt: 'Deste (isteğe bağlı)', phDeck: 'Örn: Okul 6. Sınıf',
+    lblPhon: 'Okunuş', lblPhonOpt: 'Okunuş (isteğe bağlı)', lblExample: 'Örnek cümle (hedef dil)', lblExampleOpt: 'Örnek cümle, hedef dilde (isteğe bağlı)',
+    addCard: '+ Kartı ekle', addNote: 'Kart, üstte seçili dil çiftine eklenir.',
+    lblDailyLimit: 'Günlük yeni kart limiti', lblSpeechRate: 'Ses hızı:', lblVoice: 'Seslendirmen (hedef dil)', defaultVoice: 'Varsayılan sistem sesi',
+    autoSpeak: 'Yeni kart açılınca hedef kelimeyi otomatik seslendir',
+    lblImport: 'Yedek geri yükle veya paket içe aktar (JSON / CSV)', phImport: 'Yedek JSON veya CSV yapıştırın. Örn: "Elma","Apple","Meyveler"',
+    importNote: 'CSV sütunları: anadil ; hedef ; deste ; okunuş ; örnek cümle. Aktif dil çiftine eklenir.',
+    importBtn: '📥 İçeri aktar', exportBtn: '📤 Tam yedek indir', resetBtn: "🔄 A1'e sıfırla",
+    editTitle: '✏️ Kartı düzenle', save: '💾 Kaydet', edit: 'Düzenle', del: 'Sil', boxLbl: 'Kutu',
+    typedExact: '✅ Tam doğru!', typedClose: '🟡 Çok yakın (%{pct}): "{exp}"', typedWrong: '❌ Doğrusu: "{exp}"',
+    micOk: '✅ %{pct} eşleşme ("{heard}")', micBad: '❌ %{pct} — Algılanan: "{heard}"', micErr: 'Mikrofon: {err}',
+    listCount: '{n} kelime listeleniyor', confirmDelete: 'Bu kelime havuzdan silinsin mi?', deleted: '🗑️ Kelime silindi',
+    importNone: 'Geçerli kavram veya ilerleme verisi bulunamadı.', importDone: '✅ {a} kavram, {m} dil eklendi', importProg: ', ilerleme yüklendi',
+    csvNone: 'Geçerli CSV satırı bulunamadı. Örnek: "Elma","Apple","Meyveler"', csvDone: '✅ {n} eklendi', csvDup: ', {n} tekrar atlandı',
+    jsonErr: 'JSON sözdizimi hatası (parantez ve virgülleri kontrol edin):', backupDone: '📤 Tam yedek indirildi',
+    editEmpty: 'Anadil ve hedef dil boş bırakılamaz.', updated: '💾 Kart güncellendi',
+    addEmpty: 'Lütfen anadil ve hedef dil alanlarını doldurun.', added: '✅ Kart eklendi',
+    confirmReset: 'Tüm kelimeler ve ilerleme silinip 15 kartlık A1 havuzuna dönülsün mü?', resetDone: '🔄 A1 havuzuna dönüldü'
   },
   en: {
     title: 'Flashcards', due: 'Today', newBox: 'New', d1: '1 Day', d3: '3 Days', d5: '5+ Days', mastered: 'Mastered',
@@ -370,10 +398,41 @@ const I18N = {
     listenTitle: 'Listen', micTitle: 'Pronunciation test',
     emptyDue: '🎉 All reviews and the daily new-card limit are done!', emptyBox: 'No cards in this box yet.',
     listening: 'Listening... Say the word', noSpeech: 'Speech recognition is not supported in this browser.',
-    storageErr: '⚠️ Could not save data (storage full or blocked). Download a backup.', undone: '↩️ Last action undone'
+    storageErr: '⚠️ Could not save data (storage full or blocked). Download a backup.', undone: '↩️ Last action undone',
+    titleFull: 'Flashcards — Multilingual Spaced Repetition', ariaTheme: 'Theme', ariaUiLang: 'Interface language', ariaSettings: 'Add & settings',
+    backupWarn: '⚠️ No backup in the last 7 days. Download one so you don’t lose your data.', backupBtn: '📤 Back up',
+    ariaNative: 'Native language', ariaTarget: 'Target language', ariaSwap: 'Swap languages', ariaMode: 'Study mode', ariaCard: 'Word card',
+    tabStudy: '🧠 Study', tabWords: '📚 Words', tabStats: '📊 Stats',
+    modeFlip: '🃏 Flip cards', modeType: '⌨️ Type answer', allDecks: '📁 All decks',
+    typePh: 'Type the translation...', check: 'Check', searchPh: '🔍 Search words...', addNew: '+ Add new',
+    kpiStreak: '🔥 Streak', kpiAcc: '🎯 Accuracy', kpiToday: '📅 Studied today', kpiMastered: '🏆 Mastered (current pair)',
+    chart7: '📈 Last 7 days', daysVal: '{n} days', dayVal1: '{n} day', cardsVal: '{n} cards', cardVal1: '{n} card', accVal: '{n}%', phPhon: 'e.g. /ˈæp.əl/',
+    modalTitle: 'Add words, settings & backup', close: 'Close',
+    lblNative: 'Native word', lblTarget: 'Target translation', phNative: 'e.g. Apple', phTarget: 'e.g. Elma',
+    lblDeck: 'Deck', lblDeckOpt: 'Deck (optional)', phDeck: 'e.g. Grade 6',
+    lblPhon: 'Pronunciation', lblPhonOpt: 'Pronunciation (optional)', lblExample: 'Example sentence (target language)', lblExampleOpt: 'Example sentence in the target language (optional)',
+    addCard: '+ Add card', addNote: 'The card is added to the language pair selected above.',
+    lblDailyLimit: 'Daily new-card limit', lblSpeechRate: 'Speech rate:', lblVoice: 'Voice (target language)', defaultVoice: 'Default system voice',
+    autoSpeak: 'Speak the target word automatically when a new card opens',
+    lblImport: 'Restore a backup or import a pack (JSON / CSV)', phImport: 'Paste backup JSON or CSV. e.g. "Apple","Elma","Fruits"',
+    importNote: 'CSV columns: native ; target ; deck ; pronunciation ; example. Added to the active language pair.',
+    importBtn: '📥 Import', exportBtn: '📤 Download full backup', resetBtn: '🔄 Reset to A1',
+    editTitle: '✏️ Edit card', save: '💾 Save', edit: 'Edit', del: 'Delete', boxLbl: 'Box',
+    typedExact: '✅ Exactly right!', typedClose: '🟡 Very close ({pct}%): "{exp}"', typedWrong: '❌ Correct answer: "{exp}"',
+    micOk: '✅ {pct}% match ("{heard}")', micBad: '❌ {pct}% — Heard: "{heard}"', micErr: 'Microphone: {err}',
+    listCount: '{n} words listed', confirmDelete: 'Delete this word from the pool?', deleted: '🗑️ Word deleted',
+    importNone: 'No valid concepts or progress data found.', importDone: '✅ {a} concepts, {m} languages added', importProg: ', progress restored',
+    csvNone: 'No valid CSV rows found. Example: "Apple","Elma","Fruits"', csvDone: '✅ {n} added', csvDup: ', {n} duplicates skipped',
+    jsonErr: 'JSON syntax error (check brackets and commas):', backupDone: '📤 Full backup downloaded',
+    editEmpty: 'Native and target words cannot be empty.', updated: '💾 Card updated',
+    addEmpty: 'Please fill in both the native and target fields.', added: '✅ Card added',
+    confirmReset: 'Delete all words and progress and return to the 15-card A1 pool?', resetDone: '🔄 Reset to the A1 pool'
   }
 };
-const t = k => ((I18N[settings.uiLang] || I18N.tr)[k]) ?? I18N.tr[k] ?? k;
+function t(k, v) {
+  const s = ((I18N[settings.uiLang] || I18N.tr)[k]) ?? I18N.tr[k] ?? k;
+  return v ? s.replace(/\{(\w+)\}/g, (m, n) => (v[n] ?? m)) : s;
+}
 
 /* ============ YARDIMCILAR ============ */
 const startOfDay = (ts = Date.now()) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -488,21 +547,28 @@ function init() {
   else if (Date.now() - stats.lastBackupAt > 7 * DAY_MS) $('backup-banner').classList.add('show');
   saveStats(); saveSettings();
 
-  document.documentElement.setAttribute('data-theme', settings.theme);
-  $('input-daily-limit').value = settings.dailyNewLimit;
-  $('input-speech-rate').value = settings.speechRate;
-  $('lbl-speech-rate').textContent = settings.speechRate + 'x';
-  $('chk-auto-speak').checked = !!settings.autoSpeak;
-
-  populateLanguageSelects(); populateDeckSelectors(); populateVoices();
+  syncSettingsUI(); populateDeckSelectors();
   if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoices;
-  applyLocalization(); bindEvents(); bindSwipe(); rebuild();
+  bindEvents(); bindSwipe(); rebuild();
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 
 /* ============ SEÇİCİLER ============ */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', settings.theme);
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = settings.theme === 'light' ? '#f1f5f9' : '#0f172a';
+}
+function syncSettingsUI() {
+  applyTheme();
+  $('input-daily-limit').value = settings.dailyNewLimit;
+  $('input-speech-rate').value = settings.speechRate;
+  $('lbl-speech-rate').textContent = settings.speechRate + 'x';
+  $('chk-auto-speak').checked = !!settings.autoSpeak;
+  populateLanguageSelects(); populateVoices(); applyLocalization();
+}
 function populateLanguageSelects() {
   ['select-native', 'select-target'].forEach(id => { const s = $(id); s.innerHTML = ''; LANGUAGES.forEach(l => s.add(new Option(l.name, l.code))); });
   $('select-native').value = settings.nativeLang; $('select-target').value = settings.targetLang;
@@ -512,7 +578,7 @@ function populateDeckSelectors() {
   if (selectedDeck !== 'ALL' && !decks.has(selectedDeck)) selectedDeck = 'ALL';
   ['select-deck-filter', 'select-manage-deck'].forEach(id => {
     const s = $(id), prev = id === 'select-deck-filter' ? selectedDeck : s.value;
-    s.innerHTML = ''; s.add(new Option('📁 Tüm Desteler', 'ALL'));
+    s.innerHTML = ''; s.add(new Option(t('allDecks'), 'ALL'));
     decks.forEach(d => s.add(new Option('🏷️ ' + d, d)));
     s.value = (prev === 'ALL' || decks.has(prev)) ? prev : 'ALL';
   });
@@ -521,13 +587,18 @@ function populateVoices() {
   if (!('speechSynthesis' in window)) return;
   const sel = $('select-tts-voice'), pre = settings.targetLang.slice(0, 2).toLowerCase();
   const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(pre));
-  sel.innerHTML = ''; sel.add(new Option('Varsayılan sistem sesi', ''));
+  sel.innerHTML = ''; sel.add(new Option(t('defaultVoice'), ''));
   voices.forEach(v => sel.add(new Option(`${v.name} (${v.lang})`, v.voiceURI)));
   sel.value = settings.voiceMap[settings.targetLang] || '';
 }
 function applyLocalization() {
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(n => { n.placeholder = t(n.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(n => {
+    const v = t(n.dataset.i18nAria); n.setAttribute('aria-label', v); if (n.tagName === 'BUTTON') n.title = v;
+  });
   document.documentElement.lang = settings.uiLang;
+  document.title = t('titleFull');
   $('btn-ui-lang').textContent = '🌐 ' + settings.uiLang.toUpperCase();
   [['btn-speak', 'listenTitle'], ['btn-mic', 'micTitle']].forEach(([id, k]) => { $(id).title = t(k); $(id).setAttribute('aria-label', t(k)); });
 }
@@ -743,9 +814,9 @@ function checkTyped() {
   const tl = settings.targetLang, expected = currentCard.translations[tl];
   const score = similarity(norm(raw, tl), norm(expected, tl)), pct = Math.round(score * 100);
   const res = $('typing-result'); let sug;
-  if (score === 1) { res.style.color = 'var(--success)'; res.textContent = '✅ Tam doğru!'; sug = 'good'; }
-  else if (score >= 0.8) { res.style.color = 'var(--warning)'; res.textContent = `🟡 Çok yakın (%${pct}): "${expected}"`; sug = 'hard'; }
-  else { res.style.color = 'var(--danger)'; res.textContent = `❌ Doğrusu: "${expected}"`; sug = 'again'; }
+  if (score === 1) { res.style.color = 'var(--success)'; res.textContent = t('typedExact'); sug = 'good'; }
+  else if (score >= 0.8) { res.style.color = 'var(--warning)'; res.textContent = t('typedClose', { pct, exp: expected }); sug = 'hard'; }
+  else { res.style.color = 'var(--danger)'; res.textContent = t('typedWrong', { exp: expected }); sug = 'again'; }
   setFlipped(true);
   document.querySelectorAll('.btn-rate').forEach(b => b.classList.toggle('suggest', b.dataset.grade === sug));
   $('typing-input').blur();
@@ -780,9 +851,9 @@ function startMic() {
     }
     const pct = Math.round(best * 100);
     fb.style.color = best >= 0.75 ? 'var(--success)' : 'var(--danger)';
-    fb.textContent = best >= 0.75 ? `✅ %${pct} eşleşme ("${heard}")` : `❌ %${pct} — Algılanan: "${heard}"`;
+    fb.textContent = t(best >= 0.75 ? 'micOk' : 'micBad', { pct, heard });
   };
-  r.onerror = ev => { fb.style.color = 'var(--danger)'; fb.textContent = 'Mikrofon: ' + ev.error; };
+  r.onerror = ev => { fb.style.color = 'var(--danger)'; fb.textContent = t('micErr', { err: ev.error }); };
   r.onend = () => { recognizing = false; btn.classList.remove('listening'); };
   try { r.start(); } catch (e) { recognizing = false; btn.classList.remove('listening'); }
 }
@@ -798,22 +869,22 @@ function renderWordList() {
     if (deckF !== 'ALL' && (c.deck || DEFAULT_DECK) !== deckF) return false;
     return !q || nat.toLocaleLowerCase(nl).includes(q) || tar.toLocaleLowerCase(tl).includes(q);
   });
-  $('manage-count-lbl').textContent = `${rows.length} kelime listeleniyor`;
+  $('manage-count-lbl').textContent = t('listCount', { n: rows.length });
   rows.forEach(c => {
     const nat = c.translations[nl] || '—', tar = c.translations[tl] || '—', st = peekState(c.id);
     const row = el('div', 'word-item'), info = el('div', 'word-item-info'), act = el('div', 'word-item-actions');
-    info.append(el('div', 'word-item-pair', `${tar} — ${nat}`), el('div', 'word-item-meta', `🏷️ ${c.deck || DEFAULT_DECK} • Kutu ${st.box || 0}`));
-    const be = el('button', 'btn-icon', '✏️'); be.title = 'Düzenle'; be.setAttribute('aria-label', 'Düzenle'); be.addEventListener('click', () => openEdit(c.id));
-    const bd = el('button', 'btn-icon', '🗑️'); bd.title = 'Sil'; bd.setAttribute('aria-label', 'Sil'); bd.addEventListener('click', () => deleteConcept(c.id));
+    info.append(el('div', 'word-item-pair', `${tar} — ${nat}`), el('div', 'word-item-meta', `🏷️ ${c.deck || DEFAULT_DECK} • ${t('boxLbl')} ${st.box || 0}`));
+    const be = el('button', 'btn-icon', '✏️'); be.title = t('edit'); be.setAttribute('aria-label', t('edit')); be.addEventListener('click', () => openEdit(c.id));
+    const bd = el('button', 'btn-icon', '🗑️'); bd.title = t('del'); bd.setAttribute('aria-label', t('del')); bd.addEventListener('click', () => deleteConcept(c.id));
     act.append(be, bd); row.append(info, act); list.appendChild(row);
   });
 }
 function deleteConcept(id) {
-  if (!confirm('Bu kelime havuzdan silinsin mi?')) return;
+  if (!confirm(t('confirmDelete'))) return;
   concepts = concepts.filter(c => c.id !== id);
   Object.keys(progressMap).forEach(p => { delete progressMap[p][id]; });
   if (undoStack && undoStack.id === id) undoStack = null;
-  saveProgress(); afterDataChange(); showToast('🗑️ Kelime silindi');
+  saveProgress(); afterDataChange(); showToast(t('deleted'));
 }
 function openEdit(id) {
   const c = cardById(id); if (!c) return;
@@ -833,8 +904,9 @@ function afterDataChange() {
 function renderStats() {
   const acc = stats.totalReviews > 0 ? Math.round(stats.totalCorrect / stats.totalReviews * 100) : 100;
   const valid = concepts.filter(hasPair), mastered = valid.filter(c => (peekState(c.id).box || 0) >= 6).length;
-  $('kpi-streak').textContent = `${currentStreak()} Gün`; $('kpi-accuracy').textContent = `%${acc}`;
-  $('kpi-today').textContent = `${stats.studiedToday} Kart`; $('kpi-mastered').textContent = `${mastered} / ${valid.length}`;
+  const sk = currentStreak(); $('kpi-streak').textContent = t(sk === 1 ? 'dayVal1' : 'daysVal', { n: sk });
+  $('kpi-accuracy').textContent = stats.totalReviews > 0 ? t('accVal', { n: acc }) : '—';
+  $('kpi-today').textContent = t(stats.studiedToday === 1 ? 'cardVal1' : 'cardsVal', { n: stats.studiedToday }); $('kpi-mastered').textContent = `${mastered} / ${valid.length}`;
   const chart = $('weekly-chart'); chart.innerHTML = '';
   const pts = []; let max = 5;
   for (let i = 6; i >= 0; i--) {
@@ -907,10 +979,29 @@ function importJSON(parsed) {
     Object.entries(s.dailyHistory || {}).forEach(([d, n]) => { if (/^\d{4}-\d\d-\d\d$/.test(d)) stats.dailyHistory[d] = Math.max(stats.dailyHistory[d] || 0, +n || 0); });
     statsOk = true;
   }
-  if (!added && !merged && !progN && !statsOk) { alert('Geçerli kavram veya ilerleme verisi bulunamadı.'); return; }
-  saveProgress(); saveStats(); undoStack = null; afterDataChange();
+  const setOk = !isArr && importSettings(parsed.settings);
+  if (!added && !merged && !progN && !statsOk && !setOk) { alert(t('importNone')); return; }
+  saveProgress(); saveStats(); undoStack = null;
+  if (setOk) { saveSettings(); syncSettingsUI(); }
+  afterDataChange();
   $('textarea-import').value = ''; closeModals();
-  showToast(`✅ ${added} kavram, ${merged} dil eklendi` + (progN ? ', ilerleme yüklendi' : ''));
+  showToast(t('importDone', { a: added, m: merged }) + (progN ? t('importProg') : ''));
+}
+function importSettings(s) {
+  if (!s || typeof s !== 'object') return false;
+  const n = {};
+  if (LANG_CODES.includes(s.nativeLang) && LANG_CODES.includes(s.targetLang) && s.nativeLang !== s.targetLang) { n.nativeLang = s.nativeLang; n.targetLang = s.targetLang; }
+  if (s.uiLang === 'tr' || s.uiLang === 'en') n.uiLang = s.uiLang;
+  if (s.theme === 'dark' || s.theme === 'light') n.theme = s.theme;
+  const lim = parseInt(s.dailyNewLimit, 10); if (lim >= 1 && lim <= 200) n.dailyNewLimit = lim;
+  const rate = parseFloat(s.speechRate); if (rate >= 0.6 && rate <= 1.4) n.speechRate = rate;
+  if (typeof s.autoSpeak === 'boolean') n.autoSpeak = s.autoSpeak;
+  if (s.voiceMap && typeof s.voiceMap === 'object') {
+    n.voiceMap = {};
+    Object.keys(s.voiceMap).forEach(k => { if (LANG_CODES.includes(k) && typeof s.voiceMap[k] === 'string') n.voiceMap[k] = s.voiceMap[k]; });
+  }
+  if (!Object.keys(n).length) return false;
+  Object.assign(settings, n); return true;
 }
 function importCSV(text) {
   const nl = settings.nativeLang, tl = settings.targetLang;
@@ -926,9 +1017,9 @@ function importCSV(text) {
     const tr = { [nl]: p[0], [tl]: p[1] }; if (p[3]) tr[tl + '_phonetic'] = p[3]; if (p[4]) tr[tl + '_example'] = p[4];
     concepts.push({ id: `csv_${Date.now()}_${idx}`, deck: (p[2] || 'CSV Paketi').slice(0, 60), translations: tr }); added++;
   });
-  if (!added && !dup) { alert('Geçerli CSV satırı bulunamadı. Örnek: "Elma","Apple","Meyveler"'); return; }
+  if (!added && !dup) { alert(t('csvNone')); return; }
   afterDataChange(); $('textarea-import').value = ''; closeModals();
-  showToast(`✅ ${added} eklendi` + (dup ? `, ${dup} tekrar atlandı` : ''));
+  showToast(t('csvDone', { n: added }) + (dup ? t('csvDup', { n: dup }) : ''));
 }
 function parseAndMerge(raw) {
   const s = (raw || '').trim(); if (!s) return;
@@ -937,19 +1028,32 @@ function parseAndMerge(raw) {
     try { parsed = JSON.parse(s); ok = true; }
     catch (e1) {
       if (s[0] === '"') { try { parsed = JSON.parse('{' + s + '}'); ok = true; } catch (e2) {} }
-      if (!ok && s[0] !== '"') { alert('JSON sözdizimi hatası (parantez ve virgülleri kontrol edin):\n' + e1.message); return; }
+      if (!ok && s[0] !== '"') { alert(t('jsonErr') + '\n' + e1.message); return; }
     }
     if (ok && (!parsed || typeof parsed !== 'object')) ok = false;
   }
   if (ok) importJSON(parsed); else importCSV(s);
 }
-function exportBackup() {
-  const blob = new Blob([JSON.stringify({ version: 3, exportedAt: new Date().toISOString(), concepts, progressMap, stats }, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = `kelime-kartlari-yedek-${dateStr()}.json`; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+function markBackedUp() {
   stats.lastBackupAt = Date.now(); saveStats();
-  $('backup-banner').classList.remove('show'); showToast('📤 Tam yedek indirildi');
+  $('backup-banner').classList.remove('show'); showToast(t('backupDone'));
+}
+async function exportBackup() {
+  const name = `kelime-kartlari-yedek-${dateStr()}.json`;
+  const json = JSON.stringify({ version: 3, exportedAt: new Date().toISOString(), concepts, progressMap, stats, settings }, null, 2);
+  // iOS (özellikle ana ekrandan açılınca) blob indirmeyi düzgün desteklemiyor: paylaşım menüsü kullan
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS && navigator.canShare) {
+    const file = new File([json], name, { type: 'application/json' });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); markBackedUp(); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }   // kullanıcı vazgeçti; başka hata: indirmeye düş
+    }
+  }
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' })), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  markBackedUp();
 }
 
 function showToast(msg) {
@@ -979,8 +1083,13 @@ function bindEvents() {
   $('select-deck-filter').addEventListener('change', e => { selectedDeck = e.target.value; rebuild(); });
   $('select-study-mode').addEventListener('change', e => { studyMode = e.target.value; refreshView(); });
 
-  $('btn-theme').addEventListener('click', () => { settings.theme = settings.theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', settings.theme); saveSettings(); });
-  $('btn-ui-lang').addEventListener('click', () => { settings.uiLang = settings.uiLang === 'tr' ? 'en' : 'tr'; saveSettings(); applyLocalization(); renderCounts(scan().counts); refreshView(); if (activeTab === 'stats') renderStats(); });
+  $('btn-theme').addEventListener('click', () => { settings.theme = settings.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveSettings(); });
+  $('btn-ui-lang').addEventListener('click', () => {
+    settings.uiLang = settings.uiLang === 'tr' ? 'en' : 'tr'; saveSettings();
+    applyLocalization(); populateDeckSelectors(); populateVoices(); renderCounts(scan().counts); refreshView();
+    if (activeTab === 'stats') renderStats();
+    if (activeTab === 'words') renderWordList();
+  });
 
   document.querySelectorAll('.stat-box').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.stat-box').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-pressed', 'false'); });
@@ -990,7 +1099,7 @@ function bindEvents() {
   $('btn-show').addEventListener('click', () => setFlipped(!isFlipped));
   $('btn-check-type').addEventListener('click', checkTyped);
   $('typing-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkTyped(); } });
-  $('btn-speak').addEventListener('click', () => speak($('btn-speak').dataset.word || (currentCard && currentCard.translations[settings.targetLang])));
+  $('btn-speak').addEventListener('click', () => speak(currentCard && currentCard.translations[settings.targetLang]));
   $('btn-mic').addEventListener('click', startMic);
   $('btn-undo').addEventListener('click', undoLast);
   document.querySelectorAll('.btn-rate').forEach(b => b.addEventListener('click', () => { b.blur(); processSRS(b.dataset.grade); }));
@@ -1016,16 +1125,17 @@ function bindEvents() {
   $('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
   modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
   $('btn-close-edit').addEventListener('click', () => $('edit-modal-backdrop').classList.remove('open'));
+  $('edit-modal-backdrop').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); });
 
   $('btn-save-edit').addEventListener('click', () => {
     const c = cardById($('edit-concept-id').value); if (!c) return;
     const nat = $('edit-native-word').value.trim(), tar = $('edit-target-word').value.trim();
-    if (!nat || !tar) { alert('Anadil ve hedef dil boş bırakılamaz.'); return; }
+    if (!nat || !tar) { alert(t('editEmpty')); return; }
     const tl = settings.targetLang, ph = $('edit-phonetic-word').value.trim(), ex = $('edit-example').value.trim();
     c.translations[settings.nativeLang] = nat; c.translations[tl] = tar; c.deck = $('edit-deck-name').value.trim() || DEFAULT_DECK;
     if (ph) c.translations[tl + '_phonetic'] = ph; else delete c.translations[tl + '_phonetic'];
     if (ex) c.translations[tl + '_example'] = ex; else delete c.translations[tl + '_example'];
-    afterDataChange(); $('edit-modal-backdrop').classList.remove('open'); showToast('💾 Kart güncellendi');
+    afterDataChange(); $('edit-modal-backdrop').classList.remove('open'); showToast(t('updated'));
   });
 
   $('input-daily-limit').addEventListener('change', e => { settings.dailyNewLimit = Math.max(1, Math.min(200, parseInt(e.target.value, 10) || 15)); e.target.value = settings.dailyNewLimit; saveSettings(); rebuild(); });
@@ -1035,12 +1145,12 @@ function bindEvents() {
 
   $('btn-add-single').addEventListener('click', () => {
     const n = $('input-native-word').value.trim(), ta = $('input-target-word').value.trim();
-    if (!n || !ta) { alert('Lütfen anadil ve hedef dil alanlarını doldurun.'); return; }
+    if (!n || !ta) { alert(t('addEmpty')); return; }
     const tl = settings.targetLang, ph = $('input-phonetic-word').value.trim(), ex = $('input-example').value.trim();
     const tr = { [settings.nativeLang]: n, [tl]: ta }; if (ph) tr[tl + '_phonetic'] = ph; if (ex) tr[tl + '_example'] = ex;
     concepts.push({ id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), deck: $('input-deck-name').value.trim() || DEFAULT_DECK, translations: tr });
     ['input-native-word', 'input-target-word', 'input-phonetic-word', 'input-example'].forEach(i => { $(i).value = ''; });
-    afterDataChange(); modal.classList.remove('open'); showToast('✅ Kart eklendi');
+    afterDataChange(); modal.classList.remove('open'); showToast(t('added'));
   });
 
   $('file-import').addEventListener('change', e => {
@@ -1051,9 +1161,9 @@ function bindEvents() {
   $('btn-export-json').addEventListener('click', exportBackup);
   $('btn-quick-backup').addEventListener('click', exportBackup);
   $('btn-reset-demo').addEventListener('click', () => {
-    if (!confirm('Tüm kelimeler ve ilerleme silinip 15 kartlık A1 havuzuna dönülsün mü?')) return;
+    if (!confirm(t('confirmReset'))) return;
     concepts = clone(EMBEDDED_CONCEPTS); progressMap = {}; undoStack = null;
-    saveProgress(); afterDataChange(); modal.classList.remove('open'); showToast('🔄 A1 havuzuna dönüldü');
+    saveProgress(); afterDataChange(); modal.classList.remove('open'); showToast(t('resetDone'));
   });
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden && rolloverDay()) rebuild(); });
