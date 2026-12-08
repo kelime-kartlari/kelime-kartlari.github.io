@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" type="image/png" href="icon-192.png" />
 <title>Kelime Kartları — Çok Dilli Akıllı Tekrar</title>
 <style>
 :root{--bg-main:#0f172a;--bg-card:#1e293b;--bg-card-back:#162033;--bg-surface:#0b1120;--border:#334155;--text-main:#f8fafc;--text-muted:#94a3b8;--accent:#38bdf8;--on-accent:#0f172a;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--hard:#fb923c}
@@ -412,6 +413,7 @@ function getCardState(id) {
   if (!progressMap[pk][id]) progressMap[pk][id] = { box: 0, nextReview: 0 };
   return progressMap[pk][id];
 }
+const peekState = id => (progressMap[getPairKey()] || {})[id] || { box: 0, nextReview: 0 };
 const hasPair = c => !!(c.translations && c.translations[settings.nativeLang] && c.translations[settings.targetLang]);
 const inDeck = c => selectedDeck === 'ALL' || (c.deck || DEFAULT_DECK) === selectedDeck;
 const cardById = id => concepts.find(c => c.id === id);
@@ -535,7 +537,7 @@ function scan() {
   const dueRev = [], newPool = [], byFilter = [];
   concepts.forEach(c => {
     if (!hasPair(c) || !inDeck(c)) return;
-    const st = getCardState(c.id), box = st.box || 0;
+    const st = peekState(c.id), box = st.box || 0;
     if (box === 0) { counts[0]++; newPool.push(c.id); }
     else {
       if (box >= 6) counts.mastered++; else if (box === 1) counts[1]++; else if (box === 2) counts[2]++; else counts[3]++;
@@ -617,7 +619,7 @@ function refreshView() {
   $('btn-show').style.display = ''; $('btn-show').textContent = t('show');
   $('rate-bar').style.visibility = 'visible';
 
-  const st = getCardState(currentCard.id);
+  const st = peekState(currentCard.id);
   renderDots(st.box || 0); updatePreviews(st.box || 0);
 
   if (settings.autoSpeak && !typeMode && activeTab === 'study' && !isModalOpen()) speak(tw);
@@ -797,7 +799,7 @@ function renderWordList() {
   });
   $('manage-count-lbl').textContent = `${rows.length} kelime listeleniyor`;
   rows.forEach(c => {
-    const nat = c.translations[nl] || '—', tar = c.translations[tl] || '—', st = getCardState(c.id);
+    const nat = c.translations[nl] || '—', tar = c.translations[tl] || '—', st = peekState(c.id);
     const row = el('div', 'word-item'), info = el('div', 'word-item-info'), act = el('div', 'word-item-actions');
     info.append(el('div', 'word-item-pair', `${tar} — ${nat}`), el('div', 'word-item-meta', `🏷️ ${c.deck || DEFAULT_DECK} • Kutu ${st.box || 0}`));
     const be = el('button', 'btn-icon', '✏️'); be.title = 'Düzenle'; be.setAttribute('aria-label', 'Düzenle'); be.addEventListener('click', () => openEdit(c.id));
@@ -829,7 +831,7 @@ function afterDataChange() {
 /* ============ İSTATİSTİK ============ */
 function renderStats() {
   const acc = stats.totalReviews > 0 ? Math.round(stats.totalCorrect / stats.totalReviews * 100) : 100;
-  const valid = concepts.filter(hasPair), mastered = valid.filter(c => (getCardState(c.id).box || 0) >= 6).length;
+  const valid = concepts.filter(hasPair), mastered = valid.filter(c => (peekState(c.id).box || 0) >= 6).length;
   $('kpi-streak').textContent = `${currentStreak()} Gün`; $('kpi-accuracy').textContent = `%${acc}`;
   $('kpi-today').textContent = `${stats.studiedToday} Kart`; $('kpi-mastered').textContent = `${mastered} / ${valid.length}`;
   const chart = $('weekly-chart'); chart.innerHTML = '';
