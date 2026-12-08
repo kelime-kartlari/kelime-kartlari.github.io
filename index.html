@@ -654,6 +654,7 @@ function setFlipped(v) {
   $('card-translation').style.display = v ? 'block' : 'none';
   const ex = $('card-example'); ex.style.display = (v && ex.textContent) ? 'block' : 'none';
   $('btn-show').textContent = v ? t('hide') : t('show');
+  $('rate-bar').style.visibility = v ? 'visible' : 'hidden';   // puan düğmeleri yalnızca cevap görülünce
   if (studyMode === 'type') $('audio-controls').style.display = v ? 'flex' : 'none';
 }
 function refreshView() {
@@ -689,7 +690,7 @@ function refreshView() {
   $('typing-box').classList.toggle('show', typeMode);
   $('audio-controls').style.display = typeMode ? 'none' : 'flex';
   $('btn-show').style.display = ''; $('btn-show').textContent = t('show');
-  $('rate-bar').style.visibility = 'visible';
+  $('rate-bar').style.visibility = 'hidden';
 
   const st = peekState(currentCard.id);
   renderDots(st.box || 0); updatePreviews(st.box || 0);
@@ -1111,9 +1112,12 @@ function bindEvents() {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
     if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); } return; }
     if (e.code === 'Space' || e.key === 'Enter') { if (tag === 'BUTTON') return; e.preventDefault(); setFlipped(!isFlipped); return; }
-    if (e.key === 'ArrowLeft' || e.key === '1') processSRS('again', e.key === 'ArrowLeft' ? -1 : 0);
+    if (e.key === 'ArrowLeft') processSRS('again', -1);          // oklar = kaydırma, her zaman çalışır
+    else if (e.key === 'ArrowRight') processSRS('good', 1);
+    else if (!isFlipped) return;                                    // 1-4 = puan düğmeleri, yalnızca çevrilince
+    else if (e.key === '1') processSRS('again');
     else if (e.key === '2') processSRS('hard');
-    else if (e.key === 'ArrowRight' || e.key === '3') processSRS('good', e.key === 'ArrowRight' ? 1 : 0);
+    else if (e.key === '3') processSRS('good');
     else if (e.key === '4') processSRS('easy');
   });
 
