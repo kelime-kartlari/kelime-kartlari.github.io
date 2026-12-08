@@ -499,7 +499,8 @@ function init() {
   applyLocalization(); bindEvents(); bindSwipe(); rebuild();
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});}
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
 
 /* ============ SEÇİCİLER ============ */
 function populateLanguageSelects() {
